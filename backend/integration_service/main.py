@@ -21,6 +21,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.common.exceptions import register_exception_handlers
+from .api_client import client_manager
 from .config import settings
 from .database import init_db, is_ready
 from .routes import router
@@ -30,13 +32,15 @@ logger = logging.getLogger("integration_service")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Quản lý vòng đời: Tự động khởi tạo database khi khởi động."""
+    """Quản lý vòng đời: Tự động khởi tạo database và HTTP client pool khi khởi động."""
     try:
         init_db()
-        logger.info("Integration Service database initialized successfully.")
+        await client_manager.startup()
+        logger.info("Integration Service database and HTTP client pool initialized successfully.")
     except Exception as exc:
-        logger.error(f"Failed to initialize Integration Service database: {exc}")
+        logger.error(f"Failed to initialize Integration Service: {exc}")
     yield
+    await client_manager.shutdown()
 
 
 app = FastAPI(
@@ -47,13 +51,15 @@ app = FastAPI(
         "- Tiếp nhận yêu cầu từ Frontend.\n"
         "- Điều phối workflow giữa Sales, Inventory, Invoice, Payment.\n"
         "- Ghi nhật ký tích hợp.\n\n"
-        "**Trạng thái:** Tầng dữ liệu đã sẵn sàng."
+        "**Trạng thái:** Tầng dữ liệu và điều phối đã sẵn sàng."
     ),
     version=settings.app_version,
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=lifespan,
 )
+
+register_exception_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,

@@ -54,6 +54,21 @@ CREATE TABLE IF NOT EXISTS workflow_states (
 );
 """
 
+CREATE_IDEMPOTENCY_RECORDS_TABLE = """
+CREATE TABLE IF NOT EXISTS idempotency_records (
+    idempotency_key TEXT NOT NULL,
+    endpoint TEXT NOT NULL,
+    request_hash TEXT NOT NULL,
+    workflow_id TEXT,
+    status TEXT NOT NULL CHECK (status IN ('IN_PROGRESS', 'COMPLETED', 'FAILED')),
+    response_status INTEGER,
+    response_body TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (idempotency_key, endpoint)
+);
+"""
+
 CREATE_INTEGRATION_INDEXES = [
     "CREATE INDEX IF NOT EXISTS idx_int_logs_correlation_id ON integration_logs (correlation_id);",
     "CREATE INDEX IF NOT EXISTS idx_int_logs_order_id ON integration_logs (order_id);",

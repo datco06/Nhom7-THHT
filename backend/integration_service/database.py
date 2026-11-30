@@ -14,6 +14,7 @@ from .config import settings
 from .models import (
     CREATE_INTEGRATION_LOGS_TABLE,
     CREATE_WORKFLOW_STATES_TABLE,
+    CREATE_IDEMPOTENCY_RECORDS_TABLE,
     CREATE_INTEGRATION_INDEXES,
 )
 
@@ -34,6 +35,7 @@ def init_db(db_path: Path | str | None = None) -> None:
         with transaction(conn):
             conn.execute(CREATE_INTEGRATION_LOGS_TABLE)
             conn.execute(CREATE_WORKFLOW_STATES_TABLE)
+            conn.execute(CREATE_IDEMPOTENCY_RECORDS_TABLE)
             for idx_sql in CREATE_INTEGRATION_INDEXES:
                 conn.execute(idx_sql)
 
