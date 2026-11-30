@@ -1,52 +1,54 @@
 """
-database.py – Quản lý kết nối SQLite cho Sales Service.
+database.py – Quản lý kết nối SQLite và khởi tạo cơ sở dữ liệu cho Sales Service.
 
 Trách nhiệm:
-    - Khởi tạo kết nối đến file sales.db.
-    - Cung cấp hàm lấy kết nối database để sử dụng trong routes/services.
-    - Đảm bảo tạo thư mục data/ nếu chưa tồn tại.
-
-Lưu ý:
-    - Chưa định nghĩa bảng (schema) trong giai đoạn này.
-    - Việc tạo bảng và migration sẽ được thực hiện ở nhiệm vụ tiếp theo.
-    - Sử dụng sqlite3 từ thư viện chuẩn Python, không cần cài thêm package.
+    - Cung cấp kết nối SQLite tới sales.db.
+    - Khởi tạo schema (bảng, ràng buộc, index) an toàn, idempotent.
+    - Cung cấp hàm kiểm tra tính sẵn sàng (readiness).
 """
 
 import sqlite3
 from pathlib import Path
+from backend.common.database_utils import create_connection, get_db_connection, transaction
 from .config import settings
+from .models import (
+    CREATE_CUSTOMERS_TABLE,
+    CREATE_ORDERS_TABLE,
+    CREATE_ORDER_ITEMS_TABLE,
+    CREATE_SALES_INDEXES,
+)
 
 
-def get_connection() -> sqlite3.Connection:
+def get_connection(db_path: Path | str | None = None) -> sqlite3.Connection:
     """
-    Tạo và trả về một kết nối SQLite đến sales.db.
-
-    Returns:
-        sqlite3.Connection: Kết nối đến database.
-
-    Lưu ý:
-        - Caller có trách nhiệm đóng kết nối sau khi sử dụng.
-        - Sử dụng row_factory để truy cập cột theo tên.
+    Tạo và trả về một kết nối SQLite mới tới sales.db.
+    Được cấu hình đầy đủ PRAGMA foreign_keys = ON, WAL mode, busy_timeout.
     """
-    db_path: Path = settings.database_path
-    conn = sqlite3.connect(str(db_path))
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("PRAGMA foreign_keys=ON;")
-    return conn
+    target_path = Path(db_path) if db_path else settings.database_path
+    return create_connection(target_path)
 
 
-def init_db() -> None:
+def init_db(db_path: Path | str | None = None) -> None:
     """
-    Khởi tạo database – sẽ tạo bảng khi schema được định nghĩa.
-
-    Lưu ý:
-        - Hiện tại chỉ kiểm tra kết nối và ghi nhận trạng thái.
-        - Sẽ chứa các câu lệnh CREATE TABLE ở nhiệm vụ thiết kế CSDL.
+    Khởi tạo cấu trúc bảng và index cho Sales Service nếu chưa tồn tại.
+    Hàm này có tính idempotent: chạy nhiều lần không làm mất dữ liệu.
     """
-    conn = get_connection()
+    target_path = Path(db_path) if db_path else settings.database_path
+    with get_db_connection(target_path) as conn:
+        with transaction(conn):
+            conn.execute(CREATE_CUSTOMERS_TABLE)
+            conn.execute(CREATE_ORDERS_TABLE)
+            conn.execute(CREATE_ORDER_ITEMS_TABLE)
+            for idx_sql in CREATE_SALES_INDEXES:
+                conn.execute(idx_sql)
+
+
+def is_ready(db_path: Path | str | None = None) -> bool:
+    """Kiểm tra xem database đã sẵn sàng phục vụ hay chưa."""
+    target_path = Path(db_path) if db_path else settings.database_path
     try:
-        # Placeholder: schema chưa được định nghĩa
-        pass
-    finally:
-        conn.close()
+        with get_db_connection(target_path) as conn:
+            conn.execute("SELECT 1 FROM customers LIMIT 1;")
+            return True
+    except Exception:
+        return False

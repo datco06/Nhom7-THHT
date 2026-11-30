@@ -1,48 +1,49 @@
 """
-database.py – Quản lý kết nối SQLite cho Integration Service.
+database.py – Quản lý kết nối SQLite và khởi tạo cơ sở dữ liệu cho Integration Service.
 
 Trách nhiệm:
-    - Khởi tạo kết nối đến file integration.db.
-    - Lưu trữ nhật ký tích hợp (Integration Logs) giữa các phân hệ.
-    - Cung cấp hàm lấy kết nối database để sử dụng trong integration_logger.
-
-Lưu ý:
-    - Chưa định nghĩa bảng (schema) trong giai đoạn này.
-    - Việc tạo bảng Integration_Logs sẽ được thực hiện ở nhiệm vụ tiếp theo.
-    - Integration Service là phân hệ duy nhất không lưu dữ liệu nghiệp vụ
-      mà chỉ lưu nhật ký giao tiếp giữa các phân hệ.
+    - Cung cấp kết nối SQLite tới integration.db.
+    - Khởi tạo schema (integration_logs, workflow_states, indexes) an toàn, idempotent.
+    - Cung cấp hàm kiểm tra tính sẵn sàng (readiness).
 """
 
 import sqlite3
 from pathlib import Path
+from backend.common.database_utils import create_connection, get_db_connection, transaction
 from .config import settings
+from .models import (
+    CREATE_INTEGRATION_LOGS_TABLE,
+    CREATE_WORKFLOW_STATES_TABLE,
+    CREATE_INTEGRATION_INDEXES,
+)
 
 
-def get_connection() -> sqlite3.Connection:
+def get_connection(db_path: Path | str | None = None) -> sqlite3.Connection:
+    """Tạo và trả về một kết nối SQLite mới tới integration.db."""
+    target_path = Path(db_path) if db_path else settings.database_path
+    return create_connection(target_path)
+
+
+def init_db(db_path: Path | str | None = None) -> None:
     """
-    Tạo và trả về một kết nối SQLite đến integration.db.
-
-    Returns:
-        sqlite3.Connection: Kết nối đến database.
+    Khởi tạo cấu trúc bảng và index cho Integration Service nếu chưa tồn tại.
+    Hàm này có tính idempotent: chạy nhiều lần không làm mất dữ liệu.
     """
-    db_path: Path = settings.database_path
-    conn = sqlite3.connect(str(db_path))
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL;")
-    conn.execute("PRAGMA foreign_keys=ON;")
-    return conn
+    target_path = Path(db_path) if db_path else settings.database_path
+    with get_db_connection(target_path) as conn:
+        with transaction(conn):
+            conn.execute(CREATE_INTEGRATION_LOGS_TABLE)
+            conn.execute(CREATE_WORKFLOW_STATES_TABLE)
+            for idx_sql in CREATE_INTEGRATION_INDEXES:
+                conn.execute(idx_sql)
 
 
-def init_db() -> None:
-    """
-    Khởi tạo database – sẽ tạo bảng Integration_Logs khi schema được định nghĩa.
-
-    Lưu ý:
-        - Hiện tại chỉ kiểm tra kết nối và ghi nhận trạng thái.
-        - Sẽ chứa các câu lệnh CREATE TABLE ở nhiệm vụ thiết kế CSDL.
-    """
-    conn = get_connection()
+def is_ready(db_path: Path | str | None = None) -> bool:
+    """Kiểm tra xem database đã sẵn sàng phục vụ hay chưa."""
+    target_path = Path(db_path) if db_path else settings.database_path
     try:
-        pass
-    finally:
-        conn.close()
+        with get_db_connection(target_path) as conn:
+            conn.execute("SELECT 1 FROM integration_logs LIMIT 1;")
+            return True
+    except Exception:
+        return False

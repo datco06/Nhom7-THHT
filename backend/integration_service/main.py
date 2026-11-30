@@ -3,8 +3,9 @@ main.py – Điểm khởi động của Integration Service.
 
 Trách nhiệm:
     - Khởi tạo FastAPI application cho Integration Service.
+    - Quản lý vòng đời (lifespan) khởi tạo database integration.db.
     - Đăng ký router tích hợp từ routes.py.
-    - Cung cấp endpoint kiểm tra trạng thái (/ và /health).
+    - Cung cấp endpoint kiểm tra trạng thái (/, /health, /ready).
     - Đóng vai trò Hub trung tâm điều phối giao tiếp giữa Frontend và các phân hệ.
     - Chạy độc lập trên port 8000.
 
@@ -15,15 +16,29 @@ Swagger UI:
     http://127.0.0.1:8000/docs
 """
 
-from fastapi import FastAPI
+import logging
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
+from .database import init_db, is_ready
 from .routes import router
 
-# ---------------------------------------------------------------------------
-# Khởi tạo FastAPI application
-# ---------------------------------------------------------------------------
+logger = logging.getLogger("integration_service")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Quản lý vòng đời: Tự động khởi tạo database khi khởi động."""
+    try:
+        init_db()
+        logger.info("Integration Service database initialized successfully.")
+    except Exception as exc:
+        logger.error(f"Failed to initialize Integration Service database: {exc}")
+    yield
+
+
 app = FastAPI(
     title="MiniERP – Integration Service",
     description=(
@@ -32,16 +47,14 @@ app = FastAPI(
         "- Tiếp nhận yêu cầu từ Frontend.\n"
         "- Điều phối workflow giữa Sales, Inventory, Invoice, Payment.\n"
         "- Ghi nhật ký tích hợp.\n\n"
-        "**Trạng thái:** Khởi tạo – Chưa triển khai workflow nghiệp vụ."
+        "**Trạng thái:** Tầng dữ liệu đã sẵn sàng."
     ),
     version=settings.app_version,
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
-# ---------------------------------------------------------------------------
-# CORS – cho phép Frontend (port 3000) gọi Integration Service
-# ---------------------------------------------------------------------------
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"],
@@ -50,15 +63,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ---------------------------------------------------------------------------
-# Đăng ký router tích hợp
-# ---------------------------------------------------------------------------
 app.include_router(router)
 
 
-# ---------------------------------------------------------------------------
-# Endpoints kiểm tra trạng thái
-# ---------------------------------------------------------------------------
 @app.get("/", tags=["status"])
 async def root():
     """Endpoint gốc – xác nhận Integration Service đang chạy."""
@@ -71,14 +78,29 @@ async def root():
 
 @app.get("/health", tags=["status"])
 async def health():
-    """
-    Endpoint kiểm tra sức khỏe Integration Service.
-
-    Chỉ xác nhận tiến trình đang hoạt động.
-    Chưa kiểm tra trạng thái các phân hệ khác trong giai đoạn này.
-    """
+    """Endpoint kiểm tra sức khỏe tiến trình (liveness probe)."""
     return {
         "service": "integration_service",
         "status": "running",
         "version": settings.app_version,
     }
+
+
+@app.get("/ready", tags=["status"])
+async def ready():
+    """Endpoint kiểm tra tính sẵn sàng phục vụ và kết nối database (readiness probe)."""
+    if is_ready():
+        return {
+            "service": "integration_service",
+            "status": "ready",
+            "database": "connected",
+            "version": settings.app_version,
+        }
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "service": "integration_service",
+            "status": "not_ready",
+            "database": "disconnected",
+        },
+    )
