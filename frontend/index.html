@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniERP – Hệ thống ERP Thu nhỏ</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f0f2f5;
+            color: #222;
+            min-height: 100vh;
+        }
+
+        header {
+            background: #1a56db;
+            color: #fff;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,.2);
+        }
+
+        header h1 { font-size: 1.8rem; font-weight: 700; }
+        header p  { font-size: .95rem; opacity: .85; margin-top: .3rem; }
+
+        .badge {
+            display: inline-block;
+            background: #fbbf24;
+            color: #1a1a1a;
+            font-size: .75rem;
+            font-weight: 600;
+            padding: .2rem .6rem;
+            border-radius: 999px;
+            margin-top: .5rem;
+            letter-spacing: .03em;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        section { margin-bottom: 2rem; }
+
+        section h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #374151;
+            border-left: 4px solid #1a56db;
+            padding-left: .6rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Status card */
+        .status-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+            margin-bottom: .75rem;
+        }
+
+        .status-dot {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: #d1d5db;
+            flex-shrink: 0;
+        }
+        .status-dot.checking { background: #f59e0b; animation: pulse 1.2s infinite; }
+        .status-dot.ok       { background: #10b981; }
+        .status-dot.error    { background: #ef4444; }
+
+        @keyframes pulse {
+            0%,100% { opacity: 1; } 50% { opacity: .4; }
+        }
+
+        .status-label { font-weight: 600; font-size: .95rem; }
+        .status-desc  { font-size: .82rem; color: #6b7280; margin-top: .1rem; }
+        .status-text  { font-size: .82rem; color: #6b7280; margin-left: auto; white-space: nowrap; }
+
+        /* Nav cards */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .nav-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 1.25rem;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 1px 3px rgba(0,0,0,.1);
+            transition: transform .15s, box-shadow .15s;
+            border-top: 3px solid #1a56db;
+        }
+        .nav-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+
+        .nav-card .icon { font-size: 1.8rem; margin-bottom: .5rem; }
+        .nav-card h3    { font-size: .95rem; font-weight: 600; }
+        .nav-card p     { font-size: .8rem; color: #6b7280; margin-top: .25rem; }
+        .nav-card .tag  {
+            display: inline-block;
+            font-size: .7rem;
+            background: #e5e7eb;
+            color: #374151;
+            padding: .15rem .45rem;
+            border-radius: 4px;
+            margin-top: .5rem;
+        }
+
+        /* Info box */
+        .info-box {
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            font-size: .88rem;
+            color: #92400e;
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            font-size: .8rem;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🗂 MiniERP</h1>
+    <p>Chủ đề 08: Tích hợp các phân hệ nghiệp vụ trong hệ thống ERP thu nhỏ</p>
+    <span class="badge">📌 Phiên bản khởi tạo – v0.1.0</span>
+</header>
+
+<main>
+
+    <!-- Thông báo khởi tạo -->
+    <section>
+        <div class="info-box">
+            ⚠️ <strong>Đây là phiên bản khởi tạo dự án (Project Initialization).</strong><br>
+            Giao diện và các tính năng nghiệp vụ đang được phát triển. Các trang chức năng
+            hiện chỉ chứa nội dung placeholder. Backend đã sẵn sàng tại các cổng 8000–8004.
+        </div>
+    </section>
+
+    <!-- Trạng thái Integration Service -->
+    <section>
+        <h2>Trạng thái hệ thống</h2>
+
+        <div class="status-card" id="status-integration">
+            <div class="status-dot checking" id="dot-integration"></div>
+            <div>
+                <div class="status-label">Integration Service</div>
+                <div class="status-desc">http://127.0.0.1:8000</div>
+            </div>
+            <div class="status-text" id="text-integration">Đang kiểm tra…</div>
+        </div>
+    </section>
+
+    <!-- Điều hướng các trang -->
+    <section>
+        <h2>Các phân hệ nghiệp vụ</h2>
+        <div class="nav-grid">
+
+            <a href="pages/dashboard.html" class="nav-card">
+                <div class="icon">📊</div>
+                <h3>Dashboard</h3>
+                <p>Tổng quan hệ thống</p>
+                <span class="tag">Placeholder</span>
+            </a>
+
+            <a href="pages/sales.html" class="nav-card">
+                <div class="icon">🛒</div>
+                <h3>Sales</h3>
+                <p>Quản lý bán hàng & đơn hàng</p>
+                <span class="tag">Placeholder</span>
+            </a>
+
+            <a href="pages/inventory.html" class="nav-card">
+                <div class="icon">📦</div>
+                <h3>Inventory</h3>
+                <p>Quản lý kho hàng & tồn kho</p>
+                <span class="tag">Placeholder</span>
+            </a>
+
+            <a href="pages/invoices.html" class="nav-card">
+                <div class="icon">🧾</div>
+                <h3>Invoices</h3>
+                <p>Quản lý hóa đơn</p>
+                <span class="tag">Placeholder</span>
+            </a>
+
+            <a href="pages/payments.html" class="nav-card">
+                <div class="icon">💳</div>
+                <h3>Payments</h3>
+                <p>Quản lý thanh toán</p>
+                <span class="tag">Placeholder</span>
+            </a>
+
+            <a href="pages/integration-logs.html" class="nav-card">
+                <div class="icon">🔗</div>
+                <h3>Integration Logs</h3>
+                <p>Nhật ký tích hợp hệ thống</p>
+                <span class="tag">Placeholder</span>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Thông tin API -->
+    <section>
+        <h2>Địa chỉ Swagger UI</h2>
+        <div class="nav-grid">
+            <a href="http://127.0.0.1:8000/docs" class="nav-card" target="_blank">
+                <div class="icon">🔌</div>
+                <h3>Integration :8000</h3>
+                <p>/docs – Hub điều phối</p>
+            </a>
+            <a href="http://127.0.0.1:8001/docs" class="nav-card" target="_blank">
+                <div class="icon">🛒</div>
+                <h3>Sales :8001</h3>
+                <p>/docs – Bán hàng</p>
+            </a>
+            <a href="http://127.0.0.1:8002/docs" class="nav-card" target="_blank">
+                <div class="icon">📦</div>
+                <h3>Inventory :8002</h3>
+                <p>/docs – Kho hàng</p>
+            </a>
+            <a href="http://127.0.0.1:8003/docs" class="nav-card" target="_blank">
+                <div class="icon">🧾</div>
+                <h3>Invoice :8003</h3>
+                <p>/docs – Hóa đơn</p>
+            </a>
+            <a href="http://127.0.0.1:8004/docs" class="nav-card" target="_blank">
+                <div class="icon">💳</div>
+                <h3>Payment :8004</h3>
+                <p>/docs – Thanh toán</p>
+            </a>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    MiniERP &copy; 2024 – Nhóm 7, Học viện Công nghệ Bưu chính Viễn thông (PTIT)
+</footer>
+
+<script>
+    // Kiểm tra health endpoint của Integration Service
+    async function checkIntegration() {
+        const dot  = document.getElementById('dot-integration');
+        const text = document.getElementById('text-integration');
+        try {
+            const resp = await fetch('http://127.0.0.1:8000/health', { signal: AbortSignal.timeout(4000) });
+            if (resp.ok) {
+                dot.className  = 'status-dot ok';
+                text.textContent = '✓ Đang chạy';
+                text.style.color = '#10b981';
+            } else {
+                throw new Error('HTTP ' + resp.status);
+            }
+        } catch (e) {
+            dot.className  = 'status-dot error';
+            text.textContent = '✗ Không kết nối được';
+            text.style.color = '#ef4444';
+        }
+    }
+
+    checkIntegration();
+    setInterval(checkIntegration, 15000);
+</script>
+
+</body>
+</html>
