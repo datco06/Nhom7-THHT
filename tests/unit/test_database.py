@@ -89,7 +89,7 @@ def test_02_create_all_nine_tables(temp_db_dir: Path):
     assert get_tables(stock_db) == {"products", "stock_movements"}
     assert get_tables(invoice_db) == {"invoices"}
     assert get_tables(payment_db) == {"payments"}
-    assert get_tables(integration_db) == {"integration_logs", "workflow_states"}
+    assert get_tables(integration_db) == {"integration_logs", "workflow_states", "idempotency_records"}
 
 
 # 3. Chạy init_db() nhiều lần không mất dữ liệu
