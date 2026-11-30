@@ -42,11 +42,11 @@ class InventorySettings(BaseSettings):
 
     @property
     def database_path(self) -> Path:
-        """Đường dẫn tuyệt đối đến file database của Inventory Service."""
+        """Đường dẫn tuyệt đối đến file database của Inventory Service (stock.db)."""
         root = Path(__file__).resolve().parent.parent.parent
         db_dir = root / self.database_dir
         db_dir.mkdir(parents=True, exist_ok=True)
-        return db_dir / "inventory.db"
+        return db_dir / "stock.db"
 
 
 settings = InventorySettings()

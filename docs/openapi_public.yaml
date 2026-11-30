@@ -1,0 +1,544 @@
+openapi: 3.0.3
+info:
+  title: MiniERP Public API (Integration Service)
+  description: |
+    Đặc tả Public REST API chính thức dành cho Frontend của hệ thống MiniERP (Bài tập lớn môn Nhập môn Tích hợp Hệ thống, PTIT).
+    Tất cả các cuộc gọi từ giao diện người dùng đều thông qua Integration Service tại cổng 8000.
+  version: 0.3.0
+servers:
+  - url: http://127.0.0.1:8000
+    description: Integration Service (Hub trung gian)
+
+paths:
+  /api/dashboard/summary:
+    get:
+      tags:
+        - Dashboard
+      summary: Lấy thống kê KPI tổng quan toàn hệ thống
+      responses:
+        '200':
+          description: Thống kê thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummaryApiResponse'
+
+  /api/dashboard/recent-orders:
+    get:
+      tags:
+        - Dashboard
+      summary: Lấy danh sách các đơn hàng gần đây
+      responses:
+        '200':
+          description: Lấy dữ liệu thành công
+
+  /api/dashboard/service-status:
+    get:
+      tags:
+        - Dashboard
+      summary: Kiểm tra trạng thái hoạt động của 5 phân hệ
+      responses:
+        '200':
+          description: Kiểm tra thành công
+
+  /api/customers:
+    get:
+      tags:
+        - Customers
+      summary: Lấy danh sách khách hàng có phân trang và tìm kiếm
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+    post:
+      tags:
+        - Customers
+      summary: Tạo khách hàng mới
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerCreate'
+      responses:
+        '201':
+          description: Tạo thành công
+        '400':
+          $ref: '#/components/responses/Error400'
+
+  /api/customers/{customer_id}:
+    get:
+      tags:
+        - Customers
+      summary: Lấy chi tiết thông tin khách hàng
+      parameters:
+        - name: customer_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+        '404':
+          $ref: '#/components/responses/Error404'
+    patch:
+      tags:
+        - Customers
+      summary: Cập nhật thông tin khách hàng
+      parameters:
+        - name: customer_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerUpdate'
+      responses:
+        '200':
+          description: Cập nhật thành công
+
+  /api/products:
+    get:
+      tags:
+        - Products & Inventory
+      summary: Lấy danh mục thiết bị điện tử có phân trang
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+    post:
+      tags:
+        - Products & Inventory
+      summary: Thêm sản phẩm mới vào danh mục
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+      responses:
+        '201':
+          description: Tạo sản phẩm thành công
+
+  /api/products/{product_id}:
+    get:
+      tags:
+        - Products & Inventory
+      summary: Lấy chi tiết sản phẩm
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+
+  /api/inventory/import:
+    post:
+      tags:
+        - Products & Inventory
+      summary: Nhập thêm hàng vào kho (ghi lịch sử biến động)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockImportRequest'
+      responses:
+        '200':
+          description: Nhập kho thành công
+
+  /api/inventory/movements:
+    get:
+      tags:
+        - Products & Inventory
+      summary: Lấy lịch sử xuất nhập tồn kho
+      parameters:
+        - name: product_id
+          in: query
+          schema:
+            type: string
+        - name: movement_type
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+
+  /api/orders:
+    get:
+      tags:
+        - Sales
+      summary: Lấy danh sách đơn hàng có phân trang
+      responses:
+        '200':
+          description: Thành công
+    post:
+      tags:
+        - Sales
+      summary: Tạo đơn hàng tích hợp (Tạo đơn -> Kiểm tra tồn kho -> Xuất kho -> Lập hóa đơn)
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: Khóa chống tạo đơn trùng lặp khi bấm nút nhiều lần
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceOrderRequest'
+      responses:
+        '201':
+          description: Tạo đơn hàng và hóa đơn thành công
+        '400':
+          description: Hết hàng hoặc dữ liệu không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/orders/{order_id}:
+    get:
+      tags:
+        - Sales
+      summary: Lấy chi tiết đơn hàng
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+
+  /api/orders/{order_id}/invoice:
+    get:
+      tags:
+        - Invoices
+      summary: Lấy hóa đơn liên kết với đơn hàng
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+
+  /api/invoices:
+    get:
+      tags:
+        - Invoices
+      summary: Lấy danh sách hóa đơn
+      responses:
+        '200':
+          description: Thành công
+
+  /api/invoices/{invoice_id}:
+    get:
+      tags:
+        - Invoices
+      summary: Lấy chi tiết hóa đơn
+      parameters:
+        - name: invoice_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+
+  /api/payments:
+    get:
+      tags:
+        - Payments
+      summary: Lấy danh sách lịch sử thanh toán
+      responses:
+        '200':
+          description: Thành công
+
+  /api/payments/{payment_id}:
+    get:
+      tags:
+        - Payments
+      summary: Lấy chi tiết giao dịch thanh toán
+      parameters:
+        - name: payment_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+
+  /api/payments/confirm:
+    post:
+      tags:
+        - Payments
+      summary: Xác nhận thanh toán giả lập cho hóa đơn
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmPaymentRequest'
+      responses:
+        '200':
+          description: Xác nhận thanh toán thành công, hóa đơn đã chuyển trạng thái PAID
+        '400':
+          $ref: '#/components/responses/Error400'
+        '409':
+          description: Giao dịch trùng hoặc hóa đơn đã thanh toán trước đó
+
+  /api/integration/logs:
+    get:
+      tags:
+        - Integration Logs
+      summary: Tra cứu nhật ký trao đổi API giữa các phân hệ
+      parameters:
+        - name: correlation_id
+          in: query
+          schema:
+            type: string
+        - name: order_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Thành công
+
+  /api/integration/workflows:
+    get:
+      tags:
+        - Integration Logs
+      summary: Tra cứu trạng thái các quy trình Saga Workflow
+      responses:
+        '200':
+          description: Thành công
+
+components:
+  schemas:
+    DashboardSummaryApiResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            total_orders:
+              type: integer
+            completed_orders:
+              type: integer
+            unpaid_invoices:
+              type: integer
+            paid_invoices:
+              type: integer
+            total_revenue:
+              type: integer
+            total_products:
+              type: integer
+            total_stock_quantity:
+              type: integer
+            low_stock_products:
+              type: integer
+
+    CustomerCreate:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+
+    CustomerUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        is_active:
+          type: integer
+
+    ProductCreate:
+      type: object
+      required:
+        - sku
+        - name
+        - price
+        - stock_quantity
+      properties:
+        sku:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        price:
+          type: integer
+        stock_quantity:
+          type: integer
+        unit:
+          type: string
+
+    StockImportRequest:
+      type: object
+      required:
+        - product_id
+        - quantity
+        - operation_id
+      properties:
+        product_id:
+          type: string
+        quantity:
+          type: integer
+        operation_id:
+          type: string
+        reason:
+          type: string
+
+    PlaceOrderItem:
+      type: object
+      required:
+        - product_id
+        - quantity
+      properties:
+        product_id:
+          type: string
+        quantity:
+          type: integer
+
+    PlaceOrderRequest:
+      type: object
+      required:
+        - customer_id
+        - items
+      properties:
+        customer_id:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlaceOrderItem'
+        note:
+          type: string
+
+    ConfirmPaymentRequest:
+      type: object
+      required:
+        - invoice_id
+        - transaction_code
+        - amount
+        - payment_method
+      properties:
+        invoice_id:
+          type: string
+        transaction_code:
+          type: string
+        amount:
+          type: integer
+        payment_method:
+          type: string
+          enum: [CASH, BANK_TRANSFER]
+
+    ErrorDetail:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          type: string
+        details:
+          type: object
+
+    ErrorResponse:
+      type: object
+      required:
+        - success
+        - message
+        - error
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+        correlation_id:
+          type: string
+
+  responses:
+    Error400:
+      description: Yêu cầu không hợp lệ
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Error404:
+      description: Không tìm thấy tài nguyên
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

@@ -1,0 +1,71 @@
+openapi: 3.0.3
+info:
+  title: Inventory Service Internal API
+  description: Internal REST API của phân hệ Quản lý Kho hàng (Đã triển khai).
+  version: 0.5.0
+servers:
+  - url: http://127.0.0.1:8002
+paths:
+  /internal/products:
+    get:
+      summary: Lấy danh mục sản phẩm nội bộ (phân trang, tìm kiếm, lọc category/stock_status)
+      responses:
+        '200': { description: Thành công }
+    post:
+      summary: Thêm sản phẩm mới (ghi IMPORT nếu tồn đầu kỳ > 0)
+      responses:
+        '201': { description: Tạo sản phẩm thành công }
+        '409': { description: Trùng SKU (DUPLICATE_SKU) }
+  /internal/products/{product_id}:
+    get:
+      summary: Chi tiết sản phẩm
+      responses:
+        '200': { description: Thành công }
+        '404': { description: Không tìm thấy sản phẩm }
+    patch:
+      summary: Cập nhật thông tin sản phẩm (cấm sửa stock_quantity)
+      responses:
+        '200': { description: Cập nhật thành công }
+        '422': { description: Dữ liệu không hợp lệ hoặc cố sửa stock_quantity }
+  /internal/stock/summary:
+    get:
+      summary: Thống kê tổng quan kho hàng
+      responses:
+        '200': { description: Thành công }
+  /internal/stock/check:
+    post:
+      summary: Kiểm tra khả năng đáp ứng tồn kho (không làm thay đổi tồn kho)
+      responses:
+        '200': { description: Thành công }
+        '404': { description: Không tìm thấy sản phẩm }
+  /internal/stock/import:
+    post:
+      summary: Nhập kho (Idempotent theo operation_id)
+      responses:
+        '200': { description: Nhập kho thành công hoặc Idempotent replay }
+        '409': { description: Xung đột Idempotency }
+  /internal/stock/export:
+    post:
+      summary: Xuất kho nguyên tử nhiều sản phẩm (chống bán vượt tồn kho)
+      responses:
+        '200': { description: Xuất kho thành công hoặc Idempotent replay }
+        '400': { description: Không đủ tồn kho (INSUFFICIENT_STOCK) hoặc ngừng kinh doanh }
+        '409': { description: Xung đột Idempotency }
+  /internal/stock/restore:
+    post:
+      summary: Hoàn trả tồn kho (Saga Compensation)
+      responses:
+        '200': { description: Hoàn kho thành công hoặc Idempotent replay }
+        '400': { description: Yêu cầu hoàn kho không hợp lệ (INVALID_RESTORE_REQUEST) }
+        '409': { description: Xung đột Idempotency }
+  /internal/stock/movements:
+    get:
+      summary: Tra cứu lịch sử biến động kho có phân trang và lọc
+      responses:
+        '200': { description: Thành công }
+  /internal/stock/operations/{operation_id}:
+    get:
+      summary: Tra cứu kết quả thao tác theo operation_id (Idempotency lookup)
+      responses:
+        '200': { description: Thành công }
+        '404': { description: Không tìm thấy thao tác (OPERATION_NOT_FOUND) }

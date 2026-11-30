@@ -1,0 +1,62 @@
+{
+  "INSUFFICIENT_STOCK": {
+    "success": false,
+    "message": "Số lượng sản phẩm trong kho không đủ đáp ứng yêu cầu đặt hàng",
+    "error": {
+      "code": "INSUFFICIENT_STOCK",
+      "details": {
+        "product_id": "SP009",
+        "product_name": "Cáp HDMI",
+        "requested_quantity": 2,
+        "available_quantity": 0
+      }
+    },
+    "correlation_id": "CORR-ERR-001"
+  },
+  "VALIDATION_ERROR": {
+    "success": false,
+    "message": "Dữ liệu yêu cầu không hợp lệ",
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "details": {
+        "field": "items[0].quantity",
+        "issue": "Số lượng đặt hàng phải lớn hơn hoặc bằng 1"
+      }
+    },
+    "correlation_id": "CORR-ERR-002"
+  },
+  "CUSTOMER_NOT_FOUND": {
+    "success": false,
+    "message": "Không tìm thấy thông tin khách hàng trong hệ thống",
+    "error": {
+      "code": "CUSTOMER_NOT_FOUND",
+      "details": {
+        "customer_id": "KH999"
+      }
+    },
+    "correlation_id": "CORR-ERR-003"
+  },
+  "DUPLICATE_TRANSACTION": {
+    "success": false,
+    "message": "Mã giao dịch thanh toán đã tồn tại trong hệ thống",
+    "error": {
+      "code": "DUPLICATE_TRANSACTION",
+      "details": {
+        "transaction_code": "TXN-VCB-20261130-001"
+      }
+    },
+    "correlation_id": "CORR-ERR-004"
+  },
+  "SERVICE_UNAVAILABLE": {
+    "success": false,
+    "message": "Dịch vụ kho hàng hiện không khả dụng, vui lòng thử lại sau",
+    "error": {
+      "code": "SERVICE_UNAVAILABLE",
+      "details": {
+        "target_service": "inventory_service",
+        "port": 8002
+      }
+    },
+    "correlation_id": "CORR-ERR-005"
+  }
+}

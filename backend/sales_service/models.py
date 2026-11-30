@@ -1,46 +1,105 @@
 """
-models.py – Định nghĩa mô hình dữ liệu cho Sales Service.
+models.py – Định nghĩa thực thể dữ liệu và DDL Schema cho Sales Service.
 
 Trách nhiệm:
-    - Mô tả cấu trúc bảng dữ liệu sẽ được tạo trong sales.db.
-    - Phục vụ làm tài liệu tham chiếu khi triển khai database schema.
-    - Chưa tạo bảng thực tế trong giai đoạn này.
-
-Các bảng dự kiến:
-    - customers: Thông tin khách hàng.
-    - orders: Thông tin đơn hàng.
-    - order_items: Chi tiết từng sản phẩm trong đơn hàng.
-
-Lưu ý:
-    - Sẽ được thay thế bằng câu lệnh CREATE TABLE ở nhiệm vụ thiết kế CSDL.
-    - Không sử dụng ORM trong dự án này; sẽ dùng sqlite3 trực tiếp.
+    - Định nghĩa các hằng số DDL (CREATE TABLE, CREATE INDEX) cho sales.db.
+    - Cung cấp mô hình dữ liệu (Dataclass) đại diện cho Customer, Order, OrderItem.
+    - Đảm bảo tuân thủ đầy đủ ràng buộc khóa ngoại, CHECK constraint và index.
 """
 
+from dataclasses import dataclass
+from typing import Optional
+
+
 # =============================================================================
-# Mô tả cấu trúc bảng (chỉ là comment tài liệu, chưa tạo bảng thực tế)
+# DDL SCHEMA (SQLite)
 # =============================================================================
 
-# Bảng customers:
-# - customer_id  INTEGER  PRIMARY KEY AUTOINCREMENT
-# - name         TEXT     NOT NULL
-# - email        TEXT     UNIQUE
-# - phone        TEXT
-# - address      TEXT
-# - created_at   TEXT     (ISO 8601)
+CREATE_CUSTOMERS_TABLE = """
+CREATE TABLE IF NOT EXISTS customers (
+    customer_id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    phone TEXT,
+    email TEXT,
+    address TEXT,
+    is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+"""
 
-# Bảng orders:
-# - order_id     INTEGER  PRIMARY KEY AUTOINCREMENT
-# - customer_id  INTEGER  FOREIGN KEY -> customers(customer_id)
-# - status       TEXT     (pending | confirmed | cancelled | completed)
-# - total_amount REAL
-# - created_at   TEXT     (ISO 8601)
-# - updated_at   TEXT     (ISO 8601)
+CREATE_ORDERS_TABLE = """
+CREATE TABLE IF NOT EXISTS orders (
+    order_id TEXT PRIMARY KEY,
+    customer_id TEXT NOT NULL,
+    total_amount INTEGER NOT NULL CHECK (total_amount >= 0),
+    status TEXT NOT NULL CHECK (
+        status IN ('PENDING', 'PROCESSING', 'CONFIRMED', 'REJECTED', 'CANCELLED', 'COMPLETED', 'FAILED')
+    ),
+    note TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (customer_id) REFERENCES customers (customer_id) ON DELETE RESTRICT
+);
+"""
 
-# Bảng order_items:
-# - item_id      INTEGER  PRIMARY KEY AUTOINCREMENT
-# - order_id     INTEGER  FOREIGN KEY -> orders(order_id)
-# - product_id   INTEGER  (tham chiếu sang Inventory Service qua API)
-# - product_name TEXT
-# - quantity     INTEGER  NOT NULL
-# - unit_price   REAL     NOT NULL
-# - subtotal     REAL     NOT NULL
+CREATE_ORDER_ITEMS_TABLE = """
+CREATE TABLE IF NOT EXISTS order_items (
+    item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id TEXT NOT NULL,
+    product_id TEXT NOT NULL,
+    product_name TEXT NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price INTEGER NOT NULL CHECK (unit_price >= 0),
+    subtotal INTEGER NOT NULL CHECK (subtotal >= 0 AND subtotal = quantity * unit_price),
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (order_id) REFERENCES orders (order_id) ON DELETE CASCADE
+);
+"""
+
+CREATE_SALES_INDEXES = [
+    "CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders (customer_id);",
+    "CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);",
+    "CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at);",
+    "CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items (order_id);",
+    "CREATE INDEX IF NOT EXISTS idx_order_items_product_id ON order_items (product_id);",
+]
+
+
+# =============================================================================
+# DATA ENTITIES (Dataclass)
+# =============================================================================
+
+@dataclass
+class Customer:
+    customer_id: str
+    name: str
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    address: Optional[str] = None
+    is_active: int = 1
+    created_at: str = ""
+    updated_at: str = ""
+
+
+@dataclass
+class Order:
+    order_id: str
+    customer_id: str
+    total_amount: int
+    status: str
+    note: Optional[str] = None
+    created_at: str = ""
+    updated_at: str = ""
+
+
+@dataclass
+class OrderItem:
+    item_id: Optional[int]
+    order_id: str
+    product_id: str
+    product_name: str
+    quantity: int
+    unit_price: int
+    subtotal: int
+    created_at: str = ""

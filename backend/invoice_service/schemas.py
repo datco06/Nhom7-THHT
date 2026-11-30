@@ -1,50 +1,75 @@
 """
-schemas.py – Định nghĩa Pydantic schemas cho Invoice Service.
+schemas.py – Pydantic schemas cho Invoice Service.
 
 Trách nhiệm:
-    - Định nghĩa cấu trúc dữ liệu request và response bằng Pydantic.
-    - Đảm bảo validation dữ liệu đầu vào tự động qua FastAPI.
-
-Lưu ý:
-    - Chưa triển khai schema chi tiết trong giai đoạn này.
-    - Sẽ được bổ sung đầy đủ khi triển khai nghiệp vụ Invoice ở nhiệm vụ tiếp theo.
+    - Định nghĩa dữ liệu đầu vào và đầu ra cho hóa đơn (Invoice).
+    - Validation chặt chẽ: total_amount >= 0, <= SQLITE_MAX_INT, order_id và customer_id không rỗng.
 """
 
-from pydantic import BaseModel
+from typing import Optional
+from pydantic import BaseModel, Field, field_validator
+from backend.common.constants import InvoicePaymentStatus, InvoiceStatus
+
+SQLITE_MAX_INT = 9_223_372_036_854_775_807
 
 
 class HealthResponse(BaseModel):
     """Schema phản hồi kiểm tra trạng thái dịch vụ."""
-
     service: str
     status: str
     version: str
 
 
-# =============================================================================
-# Các schema dự kiến (chưa triển khai)
-# =============================================================================
+class InvoiceCreate(BaseModel):
+    """Dữ liệu yêu cầu lập hóa đơn từ đơn hàng đã xác nhận (Internal API)."""
+    order_id: str = Field(min_length=1, max_length=50, description="Mã đơn hàng duy nhất")
+    customer_id: str = Field(min_length=1, max_length=50, description="Mã khách hàng")
+    total_amount: int = Field(ge=0, le=SQLITE_MAX_INT, description="Tổng tiền hóa đơn phải thanh toán (VNĐ)")
 
-# class InvoiceCreate(BaseModel):
-#     """Dữ liệu tạo hóa đơn từ đơn hàng đã xác nhận."""
-#     order_id: int
-#     customer_id: int
-#     customer_name: str
-#     total_amount: float
-#     due_date: str | None = None
+    @field_validator("order_id", "customer_id")
+    @classmethod
+    def validate_not_blank(cls, v: str) -> str:
+        stripped = v.strip()
+        if not stripped:
+            raise ValueError("Giá trị không được rỗng hoặc chỉ chứa khoảng trắng")
+        return stripped
 
-# class InvoiceResponse(BaseModel):
-#     """Dữ liệu phản hồi thông tin hóa đơn."""
-#     invoice_id: int
-#     order_id: int
-#     customer_name: str
-#     total_amount: float
-#     status: str
-#     issued_at: str
-#     paid_at: str | None
-#     due_date: str | None
 
-# class InvoiceStatusUpdate(BaseModel):
-#     """Yêu cầu cập nhật trạng thái hóa đơn."""
-#     status: str
-#     paid_at: str | None = None
+class InvoiceResponse(BaseModel):
+    """Dữ liệu phản hồi thông tin hóa đơn."""
+    invoice_id: str
+    order_id: str
+    customer_id: str
+    total_amount: int
+    payment_status: InvoicePaymentStatus
+    invoice_status: InvoiceStatus
+    issued_at: str
+    paid_at: Optional[str] = None
+    created_at: str
+    updated_at: str
+
+
+class InvoicePaymentStatusUpdate(BaseModel):
+    """Yêu cầu cập nhật trạng thái thanh toán của hóa đơn (Internal API)."""
+    payment_status: InvoicePaymentStatus
+    paid_at: Optional[str] = Field(default=None, description="Thời điểm xác nhận tiền về (ISO 8601 UTC)")
+    amount: Optional[int] = Field(default=None, ge=0, le=SQLITE_MAX_INT, description="Số tiền xác nhận để đối chiếu (tùy chọn)")
+
+
+class InvoiceCancelRequest(BaseModel):
+    """Yêu cầu hủy hóa đơn."""
+    reason: Optional[str] = Field(default=None, max_length=255)
+
+
+class InvoiceSummaryResponse(BaseModel):
+    """Thống kê tổng quan hóa đơn phục vụ Dashboard."""
+    total_invoices: int
+    active_invoices: int
+    cancelled_invoices: int
+    unpaid_invoices: int
+    paid_invoices: int
+    total_amount: int
+    unpaid_amount: int
+    paid_amount: int = Field(
+        description="Tổng giá trị hóa đơn đã đánh dấu PAID (doanh thu thực thu chính thức đối chiếu từ Payment Service)"
+    )

@@ -1,0 +1,328 @@
+{
+  "info": {
+    "_postman_id": "minierp-api-collection-v03",
+    "name": "MiniERP API Collection",
+    "description": "Postman Collection hoàn chỉnh cho toàn bộ hệ thống MiniERP (Public API và Internal API). Các API chưa cài đặt nghiệp vụ được đánh dấu [PLANNED].",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Health & Readiness Check",
+      "item": [
+        {
+          "name": "Integration Service Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{integration_url}}/health", "host": ["{{integration_url}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "Integration Service Ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{integration_url}}/ready", "host": ["{{integration_url}}"], "path": ["ready"] }
+          }
+        },
+        {
+          "name": "Sales Service Ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{sales_url}}/ready", "host": ["{{sales_url}}"], "path": ["ready"] }
+          }
+        },
+        {
+          "name": "Inventory Service Ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{inventory_url}}/ready", "host": ["{{inventory_url}}"], "path": ["ready"] }
+          }
+        },
+        {
+          "name": "Invoice Service Ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{invoice_url}}/ready", "host": ["{{invoice_url}}"], "path": ["ready"] }
+          }
+        },
+        {
+          "name": "Payment Service Ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{payment_url}}/ready", "host": ["{{payment_url}}"], "path": ["ready"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Public API (Integration Service :8000)",
+      "item": [
+        {
+          "name": "Dashboard - Summary [PLANNED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{integration_url}}/api/dashboard/summary", "host": ["{{integration_url}}"], "path": ["api", "dashboard", "summary"] }
+          }
+        },
+        {
+          "name": "Customers - List [PLANNED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{integration_url}}/api/customers?page=1&page_size=20", "host": ["{{integration_url}}"], "path": ["api", "customers"], "query": [{"key": "page", "value": "1"}, {"key": "page_size", "value": "20"}] }
+          }
+        },
+        {
+          "name": "Customers - Create [PLANNED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nguyễn Văn Mới\",\n  \"phone\": \"0988888888\",\n  \"email\": \"moi.nguyen@example.com\",\n  \"address\": \"Số 1 Cầu Giấy, Hà Nội\"\n}"
+            },
+            "url": { "raw": "{{integration_url}}/api/customers", "host": ["{{integration_url}}"], "path": ["api", "customers"] }
+          }
+        },
+        {
+          "name": "Products - List [PLANNED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{integration_url}}/api/products?page=1&page_size=20", "host": ["{{integration_url}}"], "path": ["api", "products"], "query": [{"key": "page", "value": "1"}, {"key": "page_size", "value": "20"}] }
+          }
+        },
+        {
+          "name": "Orders - Place Order Workflow [PLANNED]",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Idempotency-Key", "value": "IDEM-KEY-001"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": \"KH001\",\n  \"items\": [\n    {\n      \"product_id\": \"SP001\",\n      \"quantity\": 2\n    }\n  ],\n  \"note\": \"Giao nhanh\"\n}"
+            },
+            "url": { "raw": "{{integration_url}}/api/orders", "host": ["{{integration_url}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "Invoices - List [PLANNED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{integration_url}}/api/invoices", "host": ["{{integration_url}}"], "path": ["api", "invoices"] }
+          }
+        },
+        {
+          "name": "Payments - Confirm Payment Workflow [PLANNED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoice_id\": \"INV001\",\n  \"transaction_code\": \"TXN-DEMO-001\",\n  \"amount\": 500000,\n  \"payment_method\": \"BANK_TRANSFER\"\n}"
+            },
+            "url": { "raw": "{{integration_url}}/api/payments/confirm", "host": ["{{integration_url}}"], "path": ["api", "payments", "confirm"] }
+          }
+        },
+        {
+          "name": "Integration - Logs [PLANNED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{integration_url}}/api/integration/logs", "host": ["{{integration_url}}"], "path": ["api", "integration", "logs"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Internal API (Service to Service)",
+      "item": [
+        {
+          "name": "Sales - Internal Customers List [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{sales_url}}/internal/customers?page=1&page_size=20", "host": ["{{sales_url}}"], "path": ["internal", "customers"], "query": [{"key": "page", "value": "1"}, {"key": "page_size", "value": "20"}] }
+          }
+        },
+        {
+          "name": "Sales - Internal Customer Create [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Khách Hàng Postman\",\n  \"phone\": \"0912345678\",\n  \"email\": \"postman@example.com\",\n  \"address\": \"Hà Nội\"\n}"
+            },
+            "url": { "raw": "{{sales_url}}/internal/customers", "host": ["{{sales_url}}"], "path": ["internal", "customers"] }
+          }
+        },
+        {
+          "name": "Sales - Internal Orders List [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{sales_url}}/internal/orders", "host": ["{{sales_url}}"], "path": ["internal", "orders"] }
+          }
+        },
+        {
+          "name": "Sales - Internal Order Create [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"ORD-PM-001\",\n  \"customer_id\": \"KH001\",\n  \"items\": [\n    {\n      \"product_id\": \"SP001\",\n      \"product_name\": \"Chuột không dây Logitech\",\n      \"quantity\": 2,\n      \"unit_price\": 250000\n    }\n  ],\n  \"note\": \"Đơn test Postman\"\n}"
+            },
+            "url": { "raw": "{{sales_url}}/internal/orders", "host": ["{{sales_url}}"], "path": ["internal", "orders"] }
+          }
+        },
+        {
+          "name": "Sales - Internal Order Update Status [IMPLEMENTED]",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PROCESSING\"\n}"
+            },
+            "url": { "raw": "{{sales_url}}/internal/orders/ORD-PM-001/status", "host": ["{{sales_url}}"], "path": ["internal", "orders", "ORD-PM-001", "status"] }
+          }
+        },
+        {
+          "name": "Sales - Internal Orders Summary [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{sales_url}}/internal/orders/summary", "host": ["{{sales_url}}"], "path": ["internal", "orders", "summary"] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Products List [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{inventory_url}}/internal/products?page=1&page_size=20", "host": ["{{inventory_url}}"], "path": ["internal", "products"], "query": [{"key": "page", "value": "1"}, {"key": "page_size", "value": "20"}] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Stock Check [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\"product_id\": \"SP001\", \"quantity\": 2}\n  ]\n}"
+            },
+            "url": { "raw": "{{inventory_url}}/internal/stock/check", "host": ["{{inventory_url}}"], "path": ["internal", "stock", "check"] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Stock Import [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"SP001\",\n  \"quantity\": 10,\n  \"operation_id\": \"IMP-PM-001\",\n  \"reason\": \"Nhập kho test Postman\"\n}"
+            },
+            "url": { "raw": "{{inventory_url}}/internal/stock/import", "host": ["{{inventory_url}}"], "path": ["internal", "stock", "import"] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Stock Export [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation_id\": \"EXP-PM-001\",\n  \"order_id\": \"ORD-PM-001\",\n  \"items\": [\n    {\"product_id\": \"SP001\", \"quantity\": 2}\n  ]\n}"
+            },
+            "url": { "raw": "{{inventory_url}}/internal/stock/export", "host": ["{{inventory_url}}"], "path": ["internal", "stock", "export"] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Stock Restore [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation_id\": \"REST-PM-001\",\n  \"order_id\": \"ORD-PM-001\",\n  \"items\": [\n    {\"product_id\": \"SP001\", \"quantity\": 2}\n  ]\n}"
+            },
+            "url": { "raw": "{{inventory_url}}/internal/stock/restore", "host": ["{{inventory_url}}"], "path": ["internal", "stock", "restore"] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Stock Movements [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{inventory_url}}/internal/stock/movements", "host": ["{{inventory_url}}"], "path": ["internal", "stock", "movements"] }
+          }
+        },
+        {
+          "name": "Invoice - Internal Create [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"ORD001\",\n  \"customer_id\": \"KH001\",\n  \"total_amount\": 500000\n}"
+            },
+            "url": { "raw": "{{invoice_url}}/internal/invoices", "host": ["{{invoice_url}}"], "path": ["internal", "invoices"] }
+          }
+        },
+        {
+          "name": "Invoice - Internal List [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{invoice_url}}/internal/invoices?page=1&page_size=20", "host": ["{{invoice_url}}"], "path": ["internal", "invoices"], "query": [{"key": "page", "value": "1"}, {"key": "page_size", "value": "20"}] }
+          }
+        },
+        {
+          "name": "Invoice - Internal Update Payment Status [IMPLEMENTED]",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_status\": \"PAID\",\n  \"amount\": 500000\n}"
+            },
+            "url": { "raw": "{{invoice_url}}/internal/invoices/INV001/payment-status", "host": ["{{invoice_url}}"], "path": ["internal", "invoices", "INV001", "payment-status"] }
+          }
+        },
+        {
+          "name": "Payment - Internal Confirm [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invoice_id\": \"INV001\",\n  \"order_id\": \"ORD001\",\n  \"transaction_code\": \"TXN-001\",\n  \"amount\": 500000,\n  \"expected_amount\": 500000,\n  \"payment_method\": \"CASH\"\n}"
+            },
+            "url": { "raw": "{{payment_url}}/internal/payments/confirm", "host": ["{{payment_url}}"], "path": ["internal", "payments", "confirm"] }
+          }
+        },
+        {
+          "name": "Payment - Internal Summary [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{payment_url}}/internal/payments/summary", "host": ["{{payment_url}}"], "path": ["internal", "payments", "summary"] }
+          }
+        }
+      ]
+    }
+  ]
+}
