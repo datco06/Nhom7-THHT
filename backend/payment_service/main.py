@@ -4,6 +4,7 @@ main.py – Điểm khởi động của Payment Service.
 Trách nhiệm:
     - Khởi tạo FastAPI application cho Payment Service.
     - Quản lý vòng đời (lifespan) khởi tạo database payment.db.
+    - Đăng ký Exception Handlers chuẩn hóa ErrorResponse.
     - Đăng ký router nghiệp vụ từ routes.py.
     - Cung cấp endpoint kiểm tra trạng thái (/, /health, /ready).
     - Chạy độc lập trên port 8004.
@@ -19,6 +20,8 @@ import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
+from backend.common.exceptions import register_exception_handlers
 
 from .config import settings
 from .database import init_db, is_ready
@@ -42,14 +45,17 @@ app = FastAPI(
     title="MiniERP – Payment Service",
     description=(
         "Phân hệ Quản lý Thanh toán của hệ thống MiniERP.\n\n"
-        "Chịu trách nhiệm tiếp nhận xác nhận thanh toán và thông báo cho Invoice Service.\n\n"
-        "**Trạng thái:** Tầng dữ liệu đã sẵn sàng."
+        "Chịu trách nhiệm tiếp nhận xác nhận thanh toán giả lập (CASH, BANK_TRANSFER).\n\n"
+        "**Trạng thái:** Đã hoàn thiện Internal API."
     ),
     version=settings.app_version,
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=lifespan,
 )
+
+# Đăng ký handler lỗi chuẩn hóa toàn cục
+register_exception_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,
