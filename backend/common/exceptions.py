@@ -203,6 +203,181 @@ class InsufficientStockException(MiniERPBaseException):
         )
 
 
+class ProductNotFoundException(MiniERPBaseException):
+    """Sản phẩm không tồn tại (HTTP 404)."""
+
+    def __init__(self, product_id: str):
+        super().__init__(
+            message=f"Không tìm thấy sản phẩm với mã '{product_id}'.",
+            code=404,
+            error_code=ErrorCode.PRODUCT_NOT_FOUND.value,
+            details={"product_id": product_id},
+        )
+
+
+class ProductInactiveException(MiniERPBaseException):
+    """Sản phẩm đã ngừng kinh doanh (HTTP 400)."""
+
+    def __init__(self, product_id: str):
+        super().__init__(
+            message=f"Sản phẩm '{product_id}' đã ngừng kinh doanh.",
+            code=400,
+            error_code=ErrorCode.PRODUCT_INACTIVE.value,
+            details={"product_id": product_id},
+        )
+
+
+class DuplicateSkuException(MiniERPBaseException):
+    """Mã SKU sản phẩm đã tồn tại (HTTP 409)."""
+
+    def __init__(self, sku: str):
+        super().__init__(
+            message=f"Mã SKU '{sku}' đã tồn tại trong hệ thống.",
+            code=409,
+            error_code=ErrorCode.DUPLICATE_SKU.value,
+            details={"sku": sku},
+        )
+
+
+class OperationNotFoundException(MiniERPBaseException):
+    """Không tìm thấy thao tác kho theo operation_id (HTTP 404)."""
+
+    def __init__(self, operation_id: str):
+        super().__init__(
+            message=f"Không tìm thấy thao tác kho với mã '{operation_id}'.",
+            code=404,
+            error_code=ErrorCode.OPERATION_NOT_FOUND.value,
+            details={"operation_id": operation_id},
+        )
+
+
+class InvoiceNotFoundException(MiniERPBaseException):
+    """Hóa đơn không tồn tại (HTTP 404)."""
+
+    def __init__(self, identifier: str):
+        super().__init__(
+            message=f"Không tìm thấy hóa đơn '{identifier}'.",
+            code=404,
+            error_code=ErrorCode.INVOICE_NOT_FOUND.value,
+            details={"invoice_identifier": identifier},
+        )
+
+
+class InvoiceAlreadyPaidException(MiniERPBaseException):
+    """Hóa đơn đã được thanh toán trước đó (HTTP 409)."""
+
+    def __init__(self, invoice_id: str):
+        super().__init__(
+            message=f"Hóa đơn '{invoice_id}' đã được thanh toán hoàn tất.",
+            code=409,
+            error_code=ErrorCode.INVOICE_ALREADY_PAID.value,
+            details={"invoice_id": invoice_id},
+        )
+
+
+class InvoiceCancelledException(MiniERPBaseException):
+    """Hóa đơn đã bị hủy, không thể thực hiện thao tác (HTTP 409)."""
+
+    def __init__(self, invoice_id: str):
+        super().__init__(
+            message=f"Hóa đơn '{invoice_id}' đã bị hủy.",
+            code=409,
+            error_code=ErrorCode.INVOICE_CANCELLED.value,
+            details={"invoice_id": invoice_id},
+        )
+
+
+class PaymentAmountMismatchException(MiniERPBaseException):
+    """Số tiền thanh toán không khớp với tổng tiền hóa đơn (HTTP 400)."""
+
+    def __init__(self, invoice_id: str, expected_amount: int, received_amount: int):
+        super().__init__(
+            message=(
+                f"Số tiền thanh toán ({received_amount:,} VNĐ) không khớp với "
+                f"tổng tiền hóa đơn '{invoice_id}' ({expected_amount:,} VNĐ)."
+            ),
+            code=400,
+            error_code=ErrorCode.PAYMENT_AMOUNT_MISMATCH.value,
+            details={
+                "invoice_id": invoice_id,
+                "expected_amount": expected_amount,
+                "received_amount": received_amount,
+            },
+        )
+
+
+class PaymentNotFoundException(MiniERPBaseException):
+    """Giao dịch thanh toán không tồn tại (HTTP 404)."""
+
+    def __init__(self, identifier: str):
+        super().__init__(
+            message=f"Không tìm thấy giao dịch thanh toán '{identifier}'.",
+            code=404,
+            error_code=ErrorCode.PAYMENT_NOT_FOUND.value,
+            details={"payment_identifier": identifier},
+        )
+
+
+class DuplicateTransactionException(MiniERPBaseException):
+    """Mã giao dịch thanh toán đã tồn tại (HTTP 409)."""
+
+    def __init__(self, transaction_code: str):
+        super().__init__(
+            message=f"Mã giao dịch '{transaction_code}' đã tồn tại trong hệ thống.",
+            code=409,
+            error_code=ErrorCode.DUPLICATE_TRANSACTION.value,
+            details={"transaction_code": transaction_code},
+        )
+
+
+class ServiceTimeoutException(MiniERPBaseException):
+    """Dịch vụ phụ thuộc phản hồi quá thời gian (HTTP 504)."""
+
+    def __init__(self, service_name: str):
+        super().__init__(
+            message=f"Dịch vụ '{service_name}' phản hồi quá thời gian quy định.",
+            code=504,
+            error_code=ErrorCode.SERVICE_TIMEOUT.value,
+            details={"service": service_name},
+        )
+
+
+class BadGatewayException(MiniERPBaseException):
+    """Phản hồi không hợp lệ từ dịch vụ phụ thuộc (HTTP 502)."""
+
+    def __init__(self, service_name: str, detail: str = "Phản hồi không hợp lệ"):
+        super().__init__(
+            message=f"Dịch vụ '{service_name}' trả về phản hồi không hợp lệ: {detail}",
+            code=502,
+            error_code=ErrorCode.INTERNAL_ERROR.value,
+            details={"service": service_name, "detail": detail},
+        )
+
+
+class WorkflowInProgressException(MiniERPBaseException):
+    """Workflow đang được xử lý bởi một request khác (HTTP 409)."""
+
+    def __init__(self, identifier: str):
+        super().__init__(
+            message="Yêu cầu đang được xử lý, vui lòng chờ hoàn tất.",
+            code=409,
+            error_code=ErrorCode.WORKFLOW_IN_PROGRESS.value,
+            details={"identifier": identifier},
+        )
+
+
+class WorkflowFailedException(MiniERPBaseException):
+    """Quy trình tích hợp liên phân hệ thất bại (HTTP 500)."""
+
+    def __init__(self, message: str, details: Optional[dict[str, Any]] = None):
+        super().__init__(
+            message=message,
+            code=500,
+            error_code=ErrorCode.WORKFLOW_FAILED.value,
+            details=details,
+        )
+
+
 def _get_correlation_id(request: Request) -> Optional[str]:
     """Lấy correlation_id từ header request nếu có."""
     return request.headers.get("X-Correlation-ID") or request.headers.get("x-correlation-id")

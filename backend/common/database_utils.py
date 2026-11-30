@@ -80,6 +80,23 @@ def transaction(conn: sqlite3.Connection) -> Generator[sqlite3.Connection, None,
         raise
 
 
+@contextmanager
+def immediate_transaction(conn: sqlite3.Connection) -> Generator[sqlite3.Connection, None, None]:
+    """
+    Context manager quản lý Transaction SQLite với BEGIN IMMEDIATE.
+
+    Lấy write lock ngay khi bắt đầu transaction để tuần tự hóa các thao tác
+    ghi cạnh tranh (ví dụ: xuất kho, hoàn kho đồng thời, chống trùng operation_id).
+    """
+    conn.execute("BEGIN IMMEDIATE;")
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+
+
 def check_db_ready(db_path: Path | str) -> bool:
     """
     Kiểm tra nhanh xem database có thể kết nối và thực thi truy vấn cơ bản hay không.

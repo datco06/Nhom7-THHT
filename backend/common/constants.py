@@ -48,6 +48,9 @@ STATUS_DOWN = "down"
 # Timeout mặc định (giây) cho HTTP client
 DEFAULT_REQUEST_TIMEOUT = 10
 
+# Ngưỡng tồn kho thấp mặc định (có thể cấu hình)
+LOW_STOCK_THRESHOLD = 5
+
 
 # =============================================================================
 # ENUM TRẠNG THÁI NGHIỆP VỤ (Chuẩn hóa toàn hệ thống)
@@ -140,3 +143,9 @@ class ErrorCode(str, Enum):
     WORKFLOW_IN_PROGRESS = "WORKFLOW_IN_PROGRESS"
     WORKFLOW_FAILED = "WORKFLOW_FAILED"
     INTERNAL_ERROR = "INTERNAL_ERROR"
+    # Bổ sung cho Inventory Service (NV05)
+    DUPLICATE_SKU = "DUPLICATE_SKU"
+    OPERATION_NOT_FOUND = "OPERATION_NOT_FOUND"
+    INVALID_RESTORE_REQUEST = "INVALID_RESTORE_REQUEST"
+    # Bổ sung cho Payment Service (NV07)
+    PAYMENT_NOT_FOUND = "PAYMENT_NOT_FOUND"
