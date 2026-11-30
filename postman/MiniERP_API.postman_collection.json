@@ -207,7 +207,15 @@
           }
         },
         {
-          "name": "Inventory - Internal Stock Check [PLANNED]",
+          "name": "Inventory - Internal Products List [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{inventory_url}}/internal/products?page=1&page_size=20", "host": ["{{inventory_url}}"], "path": ["internal", "products"], "query": [{"key": "page", "value": "1"}, {"key": "page_size", "value": "20"}] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Stock Check [IMPLEMENTED]",
           "request": {
             "method": "POST",
             "header": [{"key": "Content-Type", "value": "application/json"}],
@@ -219,7 +227,51 @@
           }
         },
         {
-          "name": "Invoice - Internal Create [PLANNED]",
+          "name": "Inventory - Internal Stock Import [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"SP001\",\n  \"quantity\": 10,\n  \"operation_id\": \"IMP-PM-001\",\n  \"reason\": \"Nhập kho test Postman\"\n}"
+            },
+            "url": { "raw": "{{inventory_url}}/internal/stock/import", "host": ["{{inventory_url}}"], "path": ["internal", "stock", "import"] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Stock Export [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation_id\": \"EXP-PM-001\",\n  \"order_id\": \"ORD-PM-001\",\n  \"items\": [\n    {\"product_id\": \"SP001\", \"quantity\": 2}\n  ]\n}"
+            },
+            "url": { "raw": "{{inventory_url}}/internal/stock/export", "host": ["{{inventory_url}}"], "path": ["internal", "stock", "export"] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Stock Restore [IMPLEMENTED]",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"operation_id\": \"REST-PM-001\",\n  \"order_id\": \"ORD-PM-001\",\n  \"items\": [\n    {\"product_id\": \"SP001\", \"quantity\": 2}\n  ]\n}"
+            },
+            "url": { "raw": "{{inventory_url}}/internal/stock/restore", "host": ["{{inventory_url}}"], "path": ["internal", "stock", "restore"] }
+          }
+        },
+        {
+          "name": "Inventory - Internal Stock Movements [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{inventory_url}}/internal/stock/movements", "host": ["{{inventory_url}}"], "path": ["internal", "stock", "movements"] }
+          }
+        },
+        {
+          "name": "Invoice - Internal Create [IMPLEMENTED]",
           "request": {
             "method": "POST",
             "header": [{"key": "Content-Type", "value": "application/json"}],
@@ -231,15 +283,43 @@
           }
         },
         {
-          "name": "Payment - Internal Confirm [PLANNED]",
+          "name": "Invoice - Internal List [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{invoice_url}}/internal/invoices?page=1&page_size=20", "host": ["{{invoice_url}}"], "path": ["internal", "invoices"], "query": [{"key": "page", "value": "1"}, {"key": "page_size", "value": "20"}] }
+          }
+        },
+        {
+          "name": "Invoice - Internal Update Payment Status [IMPLEMENTED]",
+          "request": {
+            "method": "PATCH",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_status\": \"PAID\",\n  \"amount\": 500000\n}"
+            },
+            "url": { "raw": "{{invoice_url}}/internal/invoices/INV001/payment-status", "host": ["{{invoice_url}}"], "path": ["internal", "invoices", "INV001", "payment-status"] }
+          }
+        },
+        {
+          "name": "Payment - Internal Confirm [IMPLEMENTED]",
           "request": {
             "method": "POST",
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"invoice_id\": \"INV001\",\n  \"transaction_code\": \"TXN-001\",\n  \"amount\": 500000,\n  \"payment_method\": \"CASH\"\n}"
+              "raw": "{\n  \"invoice_id\": \"INV001\",\n  \"order_id\": \"ORD001\",\n  \"transaction_code\": \"TXN-001\",\n  \"amount\": 500000,\n  \"expected_amount\": 500000,\n  \"payment_method\": \"CASH\"\n}"
             },
             "url": { "raw": "{{payment_url}}/internal/payments/confirm", "host": ["{{payment_url}}"], "path": ["internal", "payments", "confirm"] }
+          }
+        },
+        {
+          "name": "Payment - Internal Summary [IMPLEMENTED]",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{payment_url}}/internal/payments/summary", "host": ["{{payment_url}}"], "path": ["internal", "payments", "summary"] }
           }
         }
       ]

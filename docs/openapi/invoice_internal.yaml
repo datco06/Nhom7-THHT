@@ -1,24 +1,50 @@
 openapi: 3.0.3
 info:
   title: Invoice Service Internal API
-  version: 0.3.0
+  description: Internal REST API của phân hệ Quản lý Hóa đơn (Đã triển khai).
+  version: 0.6.0
 servers:
   - url: http://127.0.0.1:8003
 paths:
+  /internal/invoices/summary:
+    get:
+      summary: Thống kê tổng quan hóa đơn
+      responses:
+        '200': { description: Thành công }
   /internal/invoices:
     get:
-      summary: Lấy danh sách hóa đơn nội bộ
+      summary: Lấy danh sách hóa đơn nội bộ (phân trang, lọc đa tiêu chí)
+      responses:
+        '200': { description: Thành công }
     post:
-      summary: Tạo hóa đơn mới từ đơn hàng đã xác nhận
-  /internal/invoices/{invoice_id}:
-    get:
-      summary: Chi tiết hóa đơn
+      summary: Tạo hóa đơn mới từ đơn hàng đã xác nhận (Idempotent theo order_id)
+      responses:
+        '201': { description: Tạo hóa đơn mới thành công }
+        '200': { description: Hóa đơn đã tồn tại với cùng nội dung (Idempotent replay) }
+        '409': { description: Xung đột Idempotency (cùng order_id nhưng khác thông tin) }
   /internal/invoices/order/{order_id}:
     get:
-      summary: Lấy hóa đơn theo mã đơn hàng
+      summary: Tra cứu hóa đơn theo mã đơn hàng
+      responses:
+        '200': { description: Thành công }
+        '404': { description: Không tìm thấy hóa đơn (INVOICE_NOT_FOUND) }
+  /internal/invoices/{invoice_id}:
+    get:
+      summary: Tra cứu hóa đơn theo mã hóa đơn
+      responses:
+        '200': { description: Thành công }
+        '404': { description: Không tìm thấy hóa đơn (INVOICE_NOT_FOUND) }
   /internal/invoices/{invoice_id}/payment-status:
     patch:
       summary: Cập nhật trạng thái thanh toán (UNPAID -> PAID)
+      responses:
+        '200': { description: Cập nhật thành công hoặc Idempotent replay }
+        '400': { description: Sai số tiền thanh toán (PAYMENT_AMOUNT_MISMATCH) }
+        '404': { description: Không tìm thấy hóa đơn }
+        '409': { description: Hóa đơn đã hủy hoặc không thể chuyển ngược về UNPAID }
   /internal/invoices/{invoice_id}/cancel:
     post:
-      summary: Hủy hóa đơn
+      summary: Hủy hóa đơn (chỉ cho phép khi đang UNPAID)
+      responses:
+        '200': { description: Hủy thành công }
+        '409': { description: Không thể hủy hóa đơn đã PAID }

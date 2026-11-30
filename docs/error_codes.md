@@ -27,3 +27,7 @@
 | `WORKFLOW_IN_PROGRESS` | 409 | Integration | Quy trình xử lý đơn hàng/thanh toán đang chạy | Hiển thị màn hình loading chờ hoàn tất | Có (polling) |
 | `WORKFLOW_FAILED` | 500 | Integration | Quy trình tích hợp liên phân hệ gặp sự cố và đã bồi hoàn | Báo lỗi giao dịch thất bại, thông báo lý do chi tiết | Có |
 | `INTERNAL_ERROR` | 500 | Tất cả | Đã xảy ra lỗi nội bộ máy chủ | Báo người dùng liên hệ quản trị viên | Có |
+| `DUPLICATE_SKU` | 409 | Inventory | Mã SKU sản phẩm đã tồn tại trong hệ thống | Báo lỗi trùng SKU, yêu cầu nhập mã SKU khác | Có (sửa SKU) |
+| `OPERATION_NOT_FOUND` | 404 | Inventory | Không tìm thấy thao tác kho theo mã operation_id | Xác nhận thao tác chưa từng được thực hiện | Không |
+| `INVALID_RESTORE_REQUEST` | 400 | Inventory | Yêu cầu hoàn kho không hợp lệ hoặc vượt quá số đã xuất | Kiểm tra lại đơn hàng và số lượng đã xuất thực tế | Không |
+| `PAYMENT_NOT_FOUND` | 404 | Payment | Không tìm thấy giao dịch thanh toán | Kiểm tra lại mã thanh toán hoặc mã giao dịch | Không |

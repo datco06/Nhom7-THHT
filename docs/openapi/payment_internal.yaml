@@ -1,16 +1,44 @@
 openapi: 3.0.3
 info:
   title: Payment Service Internal API
-  version: 0.3.0
+  description: Internal REST API của phân hệ Quản lý Thanh toán (Đã triển khai).
+  version: 0.7.0
 servers:
   - url: http://127.0.0.1:8004
 paths:
+  /internal/payments/summary:
+    get:
+      summary: Thống kê doanh thu thực thu mô phỏng (chỉ tính SUCCESS)
+      responses:
+        '200': { description: Thành công }
+  /internal/payments:
+    get:
+      summary: Lấy danh sách giao dịch thanh toán có phân trang và lọc
+      responses:
+        '200': { description: Thành công }
   /internal/payments/confirm:
     post:
-      summary: Tiếp nhận xác nhận thanh toán giả lập
-  /internal/payments/{payment_id}:
+      summary: Tiếp nhận xác nhận thanh toán giả lập (Idempotent)
+      responses:
+        '201': { description: Xác nhận thanh toán SUCCESS mới thành công }
+        '200': { description: Giao dịch đã tồn tại với cùng nội dung (Idempotent replay) }
+        '400': { description: Sai số tiền thanh toán (PAYMENT_AMOUNT_MISMATCH) }
+        '409': { description: Trùng mã giao dịch khác nội dung hoặc hóa đơn đã có giao dịch SUCCESS }
+  /internal/payments/transaction/{transaction_code}:
     get:
-      summary: Tra cứu giao dịch thanh toán
+      summary: Tra cứu giao dịch theo transaction_code
+      responses:
+        '200': { description: Thành công }
+        '404': { description: Không tìm thấy giao dịch }
   /internal/payments/invoice/{invoice_id}/success:
     get:
-      summary: Kiểm tra xem hóa đơn đã có giao dịch SUCCESS hay chưa
+      summary: Kiểm tra và lấy giao dịch SUCCESS của hóa đơn
+      responses:
+        '200': { description: Thành công }
+        '404': { description: Hóa đơn chưa có giao dịch SUCCESS }
+  /internal/payments/{payment_id}:
+    get:
+      summary: Tra cứu giao dịch theo payment_id
+      responses:
+        '200': { description: Thành công }
+        '404': { description: Không tìm thấy giao dịch }
