@@ -1,44 +1,42 @@
 """
-schemas.py – Định nghĩa Pydantic schemas cho Payment Service.
+schemas.py – Pydantic schemas cho Payment Service.
 
 Trách nhiệm:
-    - Định nghĩa cấu trúc dữ liệu request và response bằng Pydantic.
-    - Đảm bảo validation dữ liệu đầu vào tự động qua FastAPI.
-
-Lưu ý:
-    - Chưa triển khai schema chi tiết trong giai đoạn này.
-    - Sẽ được bổ sung đầy đủ khi triển khai nghiệp vụ Payment ở nhiệm vụ tiếp theo.
+    - Định nghĩa dữ liệu yêu cầu và phản hồi giao dịch thanh toán giả lập.
+    - Validation: amount > 0, transaction_code và invoice_id không rỗng.
 """
 
-from pydantic import BaseModel
+from typing import Optional
+from pydantic import BaseModel, Field
+from backend.common.constants import PaymentMethod, PaymentStatus
 
 
 class HealthResponse(BaseModel):
     """Schema phản hồi kiểm tra trạng thái dịch vụ."""
-
     service: str
     status: str
     version: str
 
 
-# =============================================================================
-# Các schema dự kiến (chưa triển khai)
-# =============================================================================
+class PaymentConfirmRequest(BaseModel):
+    """Dữ liệu yêu cầu ghi nhận xác nhận thanh toán giả lập."""
+    invoice_id: str = Field(min_length=1, description="Mã hóa đơn cần thanh toán")
+    transaction_code: str = Field(min_length=1, max_length=100, description="Mã giao dịch ngân hàng / biên lai duy nhất")
+    amount: int = Field(gt=0, description="Số tiền thanh toán (phải lớn hơn 0 VNĐ)")
+    payment_method: PaymentMethod = Field(description="Phương thức: CASH hoặc BANK_TRANSFER")
+    order_id: Optional[str] = Field(default=None, description="Mã đơn hàng liên quan (nếu có)")
 
-# class PaymentCreate(BaseModel):
-#     """Dữ liệu tạo bản ghi thanh toán mới."""
-#     invoice_id: int
-#     amount: float
-#     method: str  # cash | bank_transfer | card
-#     reference: str | None = None
 
-# class PaymentResponse(BaseModel):
-#     """Dữ liệu phản hồi thông tin thanh toán."""
-#     payment_id: int
-#     invoice_id: int
-#     amount: float
-#     method: str
-#     status: str
-#     reference: str | None
-#     paid_at: str
-#     created_at: str
+class PaymentResponse(BaseModel):
+    """Dữ liệu phản hồi giao dịch thanh toán."""
+    payment_id: str
+    transaction_code: str
+    invoice_id: str
+    order_id: Optional[str] = None
+    amount: int
+    payment_method: PaymentMethod
+    status: PaymentStatus
+    failure_reason: Optional[str] = None
+    confirmed_at: Optional[str] = None
+    created_at: str
+    updated_at: str

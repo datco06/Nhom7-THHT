@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info:
+  title: Invoice Service Internal API
+  version: 0.3.0
+servers:
+  - url: http://127.0.0.1:8003
+paths:
+  /internal/invoices:
+    get:
+      summary: Lấy danh sách hóa đơn nội bộ
+    post:
+      summary: Tạo hóa đơn mới từ đơn hàng đã xác nhận
+  /internal/invoices/{invoice_id}:
+    get:
+      summary: Chi tiết hóa đơn
+  /internal/invoices/order/{order_id}:
+    get:
+      summary: Lấy hóa đơn theo mã đơn hàng
+  /internal/invoices/{invoice_id}/payment-status:
+    patch:
+      summary: Cập nhật trạng thái thanh toán (UNPAID -> PAID)
+  /internal/invoices/{invoice_id}/cancel:
+    post:
+      summary: Hủy hóa đơn

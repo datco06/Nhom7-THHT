@@ -1,76 +1,82 @@
-# Quy tắc Nghiệp vụ – MiniERP
+# Quy tắc Nghiệp vụ (Business Rules) – MiniERP
 
-> **Trạng thái:** Khởi tạo – Sẽ được bổ sung chi tiết khi triển khai nghiệp vụ.
+> **Phiên bản:** 0.3.0 (Cập nhật chuẩn hóa theo Database Schema và API Contract)  
+> **Áp dụng cho:** Toàn bộ hệ thống Backend, Integration Service và Frontend.
 
-## 1. Quy tắc chung
+---
 
-### BR-001: Phân quyền dữ liệu
+## 1. Quy tắc Kiến trúc và Dữ liệu chung
 
-- Mỗi phân hệ chỉ được đọc/ghi database của chính nó.
-- Dữ liệu từ phân hệ khác phải được lấy qua REST API.
+### BR-001: Phân quyền và Sở hữu dữ liệu
+- Mỗi phân hệ chỉ có quyền đọc/ghi trên cơ sở dữ liệu SQLite của chính nó (`sales.db`, `stock.db`, `invoice.db`, `payment.db`, `integration.db`).
+- Dữ liệu giữa các phân hệ được trao đổi thuần túy thông qua REST API do Integration Service điều phối.
+- Tuyệt đối không dùng query chéo giữa các database.
 
-### BR-002: Tính nhất quán dữ liệu
+### BR-002: Chuẩn hóa Tiền tệ và Thời gian
+- Tất cả các trường tiền tệ (`price`, `unit_price`, `subtotal`, `total_amount`, `amount`) lưu trữ dưới dạng số nguyên `INTEGER`, đơn vị tính là **VNĐ**. Không sử dụng số thực `FLOAT` để tránh sai số dấu phẩy động.
+- Tất cả các trường thời gian lưu trữ chuỗi ISO 8601 theo giờ quốc tế **UTC** (ví dụ: `2026-11-30T10:00:00+00:00`).
 
-- Giá sản phẩm tại thời điểm đặt hàng phải được lưu vào `order_items.unit_price` (snapshot).
-- Không được tính lại giá từ Inventory sau khi đơn hàng đã được tạo.
+### BR-003: Chống xử lý lặp (Idempotency)
+- **Tạo đơn hàng:** API nhận header `Idempotency-Key` từ Frontend để tránh người dùng nhấn đúp tạo đơn trùng.
+- **Biến động kho:** Mọi thao tác nhập/xuất/hoàn kho bắt buộc phải có `operation_id` duy nhất. Nếu gửi lại cùng `operation_id`, hệ thống trả về kết quả trước đó mà không trừ/cộng kho lần thứ hai.
+- **Thanh toán:** Mỗi giao dịch thanh toán bắt buộc có `transaction_code` duy nhất.
 
-### BR-003: Mã sản phẩm (SKU)
+---
 
-- SKU phải là duy nhất trong toàn hệ thống.
-- SKU không được thay đổi sau khi sản phẩm đã có giao dịch.
-
-## 2. Quy tắc nghiệp vụ Sales
+## 2. Quy tắc Nghiệp vụ Bán hàng (Sales)
 
 ### BR-S01: Tạo đơn hàng
+- Đơn hàng phải có ít nhất 1 mặt hàng (`items` không được rỗng).
+- Số lượng mua của từng mặt hàng phải lớn hơn 0 (`quantity >= 1`).
+- Khách hàng phải tồn tại và đang hoạt động (`is_active = 1`).
+- Frontend không được gửi `unit_price` hoặc `total_amount`. Backend có trách nhiệm tra cứu giá bán từ Inventory Service thời điểm tạo đơn.
 
-- Đơn hàng phải có ít nhất một sản phẩm.
-- Số lượng mỗi sản phẩm phải lớn hơn 0.
-- Khách hàng phải tồn tại trước khi tạo đơn hàng.
+### BR-S02: Chụp giá sản phẩm thời điểm đặt (Price Snapshot)
+- Đơn giá (`unit_price`) và tên sản phẩm (`product_name`) được ghi lại vào dòng đơn hàng tại thời điểm đặt để bảo đảm tính toàn vẹn lịch sử kể cả khi sản phẩm trên kho thay đổi giá sau đó.
+- `subtotal = quantity * unit_price` và `total_amount = sum(subtotal)`.
 
-### BR-S02: Trạng thái đơn hàng
+### BR-S03: Vòng đời trạng thái đơn hàng
+- Đơn hàng khởi tạo với trạng thái `PENDING`.
+- Chỉ chuyển sang `CONFIRMED` khi: Kiểm tra kho đủ hàng -> Xuất kho thành công -> Lập hóa đơn thành công.
+- Nếu kho không đủ hàng -> Đơn hàng bị chuyển thành `REJECTED`.
+- Đơn hàng chỉ chuyển sang `COMPLETED` sau khi hóa đơn được thanh toán `PAID`.
+- Không cho phép xóa cứng khách hàng nếu đã có đơn hàng tham chiếu (`ON DELETE RESTRICT`).
 
-- Đơn hàng mới được tạo với `status = pending`.
-- Chỉ được chuyển: `pending → confirmed`, `pending → cancelled`, `confirmed → completed`.
-- Đơn hàng đã `cancelled` hoặc `completed` không được thay đổi trạng thái.
+---
 
-## 3. Quy tắc nghiệp vụ Inventory
+## 3. Quy tắc Nghiệp vụ Kho hàng (Inventory)
 
-### BR-I01: Tồn kho không âm
+### BR-I01: Bảo toàn Tồn kho không âm
+- `stock_quantity >= 0` được ràng buộc chặt chẽ bằng CHECK constraint tại database.
+- Không cho phép cập nhật trực tiếp `stock_quantity` qua API sửa thông tin sản phẩm.
+- Tồn kho chỉ được biến động thông qua các nghiệp vụ xuất/nhập kho có ghi nhật ký (`stock_movements`).
 
-- Số lượng tồn kho (`stock_qty`) không được nhỏ hơn 0.
-- Mọi yêu cầu xuất kho phải kiểm tra tồn kho trước khi thực hiện.
+### BR-I02: Bồi hoàn Tồn kho (Saga Compensation)
+- Khi quy trình tạo đơn hàng gặp sự cố ở bước lập hóa đơn sau khi đã xuất kho, Integration Service kích hoạt lệnh gọi `POST /internal/stock/restore` để hoàn trả lại số lượng đã xuất kho.
 
-### BR-I02: Ghi nhật ký kho
+---
 
-- Mọi thay đổi tồn kho (nhập/xuất/điều chỉnh) phải tạo bản ghi `stock_movement`.
-- Bản ghi `stock_movement` không được xóa.
+## 4. Quy tắc Nghiệp vụ Hóa đơn (Invoice)
 
-## 4. Quy tắc nghiệp vụ Invoice
+### BR-V01: Lập hóa đơn
+- Hóa đơn chỉ được tạo từ đơn hàng đã được xác nhận.
+- Mỗi đơn hàng chỉ có **tối đa một hóa đơn** (`order_id UNIQUE`).
+- Trạng thái ban đầu: `payment_status = 'UNPAID'` và `invoice_status = 'ACTIVE'`.
 
-### BR-V01: Tạo hóa đơn
+### BR-V02: Trạng thái thanh toán hóa đơn
+- Hóa đơn chỉ được chuyển sang `PAID` khi có thông báo thanh toán thành công từ Payment Service.
+- Hóa đơn có `payment_status = 'PAID'` bắt buộc phải có thời điểm ghi nhận `paid_at`.
+- Hóa đơn đã bị hủy (`CANCELLED`) không được phép chuyển sang `PAID`.
 
-- Hóa đơn chỉ được tạo sau khi đơn hàng có `status = confirmed`.
-- Mỗi đơn hàng chỉ được có một hóa đơn hoạt động (chưa `cancelled`).
+---
 
-### BR-V02: Trạng thái hóa đơn
+## 5. Quy tắc Nghiệp vụ Thanh toán (Payment)
 
-- Hóa đơn mới luôn có `status = unpaid`.
-- Chuyển sang `paid` chỉ khi Payment Service xác nhận thanh toán thành công.
+### BR-P01: Khớp số tiền thanh toán
+- Số tiền thanh toán (`amount`) phải bằng đúng tổng tiền của hóa đơn (`total_amount`). Hệ thống hiện tại không hỗ trợ thanh toán từng phần hoặc thanh toán vượt mức.
+- Số tiền thanh toán phải lớn hơn 0 VNĐ (`amount > 0`).
 
-## 5. Quy tắc nghiệp vụ Payment
-
-### BR-P01: Số tiền thanh toán
-
-- Số tiền thanh toán phải bằng hoặc lớn hơn tổng giá trị hóa đơn.
-- (Giai đoạn v0.1: chấp nhận thanh toán đúng số tiền hóa đơn)
-
-### BR-P02: Thông báo sau thanh toán
-
-- Sau khi lưu thanh toán thành công, Payment Service phải thông báo cho Invoice Service.
-- Nếu thông báo thất bại, cần ghi log lỗi nhưng không rollback bản ghi thanh toán.
-  (Sẽ bổ sung cơ chế retry ở phiên bản sau)
-
-## 6. Ghi chú bổ sung
-
-> Các quy tắc này sẽ được cụ thể hóa trong quá trình triển khai nghiệp vụ.
-> Nếu có xung đột giữa tài liệu và code, **code là nguồn chính xác**.
+### BR-P02: Duy nhất một giao dịch thành công cho mỗi hóa đơn
+- Được bảo đảm bằng **Unique Partial Index**: Mỗi hóa đơn chỉ được phép có tối đa một giao dịch mang trạng thái `SUCCESS`.
+- Giao dịch `SUCCESS` bắt buộc phải có thời điểm xác nhận tiền về `confirmed_at`.
+- Sau khi Payment Service ghi nhận `SUCCESS`, hệ thống gọi API của Invoice Service để chuyển trạng thái hóa đơn sang `PAID`.

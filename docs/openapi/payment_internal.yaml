@@ -1,0 +1,16 @@
+openapi: 3.0.3
+info:
+  title: Payment Service Internal API
+  version: 0.3.0
+servers:
+  - url: http://127.0.0.1:8004
+paths:
+  /internal/payments/confirm:
+    post:
+      summary: Tiếp nhận xác nhận thanh toán giả lập
+  /internal/payments/{payment_id}:
+    get:
+      summary: Tra cứu giao dịch thanh toán
+  /internal/payments/invoice/{invoice_id}/success:
+    get:
+      summary: Kiểm tra xem hóa đơn đã có giao dịch SUCCESS hay chưa

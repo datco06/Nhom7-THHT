@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: Inventory Service Internal API
+  version: 0.3.0
+servers:
+  - url: http://127.0.0.1:8002
+paths:
+  /internal/products:
+    get:
+      summary: Lấy danh mục sản phẩm nội bộ
+    post:
+      summary: Thêm sản phẩm mới
+  /internal/products/{product_id}:
+    get:
+      summary: Chi tiết sản phẩm
+    patch:
+      summary: Cập nhật thông tin sản phẩm
+  /internal/stock/check:
+    post:
+      summary: Kiểm tra khả năng đáp ứng tồn kho
+  /internal/stock/import:
+    post:
+      summary: Nhập kho (có operation_id)
+  /internal/stock/export:
+    post:
+      summary: Xuất kho nguyên tử (có operation_id)
+  /internal/stock/restore:
+    post:
+      summary: Hoàn trả tồn kho (bù trừ Saga)
+  /internal/stock/movements:
+    get:
+      summary: Tra cứu lịch sử biến động kho
+  /internal/stock/operations/{operation_id}:
+    get:
+      summary: Tra cứu kết quả thao tác theo operation_id (Idempotency)
