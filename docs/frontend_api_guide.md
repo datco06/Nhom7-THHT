@@ -26,27 +26,26 @@ Mọi phản hồi từ hệ thống đều tuân thủ cấu trúc đồng nh�
 
 ```javascript
 async function callApi(endpoint, options = {}) {
-    try {
-        const response = await fetch(`http://127.0.0.1:8000${endpoint}`, options);
-        const result = await response.json();
-
-        if (!response.ok || !result.success) {
-            // Xử lý lỗi theo mã nghiệp vụ
-            const errorCode = result.error ? result.error.code : 'UNKNOWN_ERROR';
-            const errorMessage = result.message || 'Đã có lỗi xảy ra';
-            console.error(`[API ERROR] ${errorCode}: ${errorMessage}`, result.error?.details);
-            showErrorNotification(errorMessage);
-            return null;
+    const response = await fetch(`http://127.0.0.1:8000${endpoint}`, {
+        ...options,
+        headers: {
+            Accept: 'application/json',
+            ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+            ...options.headers
         }
+    });
+    const result = await response.json();
 
-        return result.data;
-    } catch (err) {
-        console.error('[NETWORK ERROR]', err);
-        showErrorNotification('Không thể kết nối đến máy chủ Integration Service (:8000)');
-        return null;
+    if (!response.ok || !result.success) {
+        const error = result.error || {};
+        throw new Error(`${error.code || 'UNKNOWN_ERROR'}: ${result.message || 'Đã có lỗi xảy ra'}`);
     }
+
+    return result.data;
 }
 ```
+
+Ở giao diện, lỗi HTTP, lỗi nghiệp vụ và lỗi kết nối cần được hiển thị rõ ràng; không thay dữ liệu lỗi bằng dữ liệu mẫu. Mọi yêu cầu ghi dữ liệu phải gửi JSON và các workflow tạo đơn/thanh toán nên có `Idempotency-Key`.
 
 ---
 
@@ -60,7 +59,7 @@ async function callApi(endpoint, options = {}) {
 - **API cần gọi khi tải trang:**
   1. `GET /api/dashboard/summary` -> Đổ vào các thẻ KPI.
   2. `GET /api/dashboard/recent-orders` -> Đổ vào bảng đơn gần đây.
-  3. `GET /api/dashboard/service-status` -> Hiển thị đèn xanh/đỏ trạng thái hệ thống.
+  3. `GET /api/dashboard/services-status` -> Hiển thị trạng thái và thời gian phản hồi 5 dịch vụ.
 
 ---
 
@@ -107,7 +106,7 @@ async function callApi(endpoint, options = {}) {
       "reason": "Nhập kho đợt mới"
     }
     ```
-  - Xem lịch sử kho: `GET /api/inventory/movements`
+  - Xem lịch sử kho: `GET /api/inventory/movements?page=1&page_size=20`
 
 ---
 

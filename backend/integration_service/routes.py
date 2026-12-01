@@ -10,7 +10,7 @@ import uuid
 from fastapi import APIRouter, Header, Query, Request
 from fastapi.responses import JSONResponse
 
-from backend.common.responses import success_response
+from backend.common.responses import paginated_response, success_response
 from backend.integration_service import reconciliation, services, workflow
 from backend.integration_service.api_client import call_service
 from backend.integration_service.schemas import (
@@ -167,6 +167,7 @@ async def create_product(
     return JSONResponse(status_code=201, content=res)
 
 
+@router.get("/inventory/movements")
 @router.get("/inventory/logs")
 async def list_inventory_logs(
     request: Request,
@@ -176,7 +177,7 @@ async def list_inventory_logs(
     return await call_service(
         target_service="inventory_service",
         method="GET",
-        endpoint="/internal/inventory/logs",
+        endpoint="/internal/stock/movements",
         operation="LIST_INVENTORY_LOGS",
         correlation_id=corr_id,
         params=dict(request.query_params),
@@ -194,7 +195,7 @@ async def import_inventory(
     return await call_service(
         target_service="inventory_service",
         method="POST",
-        endpoint="/internal/inventory/import",
+        endpoint="/internal/stock/import",
         operation="IMPORT_INVENTORY",
         correlation_id=corr_id,
         json_body=body,
@@ -379,14 +380,20 @@ async def list_integration_logs(
     status: Optional[str] = Query(default=None),
     correlation_id: Optional[str] = Query(default=None),
 ):
-    data = services.list_integration_logs(
+    items, total_items = services.list_integration_logs(
         page=page,
         page_size=page_size,
         target_service=target_service,
         status=status,
         correlation_id=correlation_id,
     )
-    return success_response(data=data, message="Lấy danh sách integration logs thành công")
+    return paginated_response(
+        items=items,
+        page=page,
+        page_size=page_size,
+        total_items=total_items,
+        message="Lấy danh sách integration logs thành công",
+    )
 
 
 @router.get("/integration/logs/{log_id}")
@@ -402,13 +409,19 @@ async def list_workflows(
     status: Optional[str] = Query(default=None),
     workflow_type: Optional[str] = Query(default=None),
 ):
-    data = services.list_workflows(
+    items, total_items = services.list_workflows(
         page=page,
         page_size=page_size,
         status=status,
         workflow_type=workflow_type,
     )
-    return success_response(data=data, message="Lấy danh sách workflows thành công")
+    return paginated_response(
+        items=items,
+        page=page,
+        page_size=page_size,
+        total_items=total_items,
+        message="Lấy danh sách workflows thành công",
+    )
 
 
 @router.get("/integration/workflows/{workflow_id}")

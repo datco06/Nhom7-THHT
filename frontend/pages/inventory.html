@@ -1,25 +1,41 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Inventory – MiniERP</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #222; padding: 2rem; }
-        .back { text-decoration: none; color: #1a56db; font-size: .9rem; }
-        h1 { margin: 1rem 0 .5rem; }
-        .placeholder { background: #fff; border-radius: 8px; padding: 2rem; text-align: center; color: #6b7280; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-top: 1rem; }
-    </style>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb">
+    <title>Kho hàng | MiniERP</title><link rel="stylesheet" href="../css/app.css"><script src="../js/app.js" defer></script>
 </head>
-<body>
-    <a class="back" href="../index.html">← Quay lại trang chủ</a>
-    <h1>📦 Inventory – Quản lý Kho hàng</h1>
-    <p>Phân hệ quản lý danh mục sản phẩm và tồn kho</p>
-    <div class="placeholder">
-        <p>🚧 Trang này đang được phát triển.</p>
-        <p>Trang Inventory sẽ cho phép: thêm sản phẩm, xem tồn kho, xem lịch sử nhập/xuất kho.</p>
-        <p><em>Thành viên 2 (Frontend Developer) sẽ triển khai nội dung này.</em></p>
-        <p style="margin-top:1rem;font-size:.85rem;">API Backend: <a href="http://127.0.0.1:8002/docs" target="_blank">http://127.0.0.1:8002/docs</a></p>
-    </div>
+<body data-page="inventory">
+<div class="app-frame">
+    <aside class="sidebar">
+        <a class="brand" href="../index.html"><span class="brand-mark">M</span><span>MiniERP<small>OPERATIONS HUB</small></span></a><div class="side-label">Không gian làm việc</div>
+        <nav class="side-nav" aria-label="Điều hướng chính"><a href="../index.html"><span>◫</span>Tổng quan</a><a href="dashboard.html"><span>▦</span>Dashboard</a><a href="sales.html"><span>↗</span>Bán hàng</a><a class="active" href="inventory.html"><span>▤</span>Kho hàng</a><a href="invoices.html"><span>▧</span>Hóa đơn</a><a href="payments.html"><span>◉</span>Thanh toán</a><a href="integration-logs.html"><span>⌘</span>Giám sát tích hợp</a></nav>
+        <div class="sidebar-bottom"><span class="side-label">Kết nối API</span><a class="api-link" href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">Integration Service <span>↗</span></a><small>Gateway duy nhất · :8000</small></div>
+    </aside>
+    <main class="main-area">
+        <header class="topbar"><div><span class="eyebrow">INVENTORY / CATALOG</span><h1>Quản lý kho hàng</h1></div><div class="topbar-actions"><button class="button button-quiet" data-refresh-inventory>↻ Làm mới</button><button class="button button-outline" data-open-import-dialog>↓ Nhập hàng</button><button class="button button-primary" data-open-product-form>＋ Thêm sản phẩm</button></div></header>
+        <div class="page-intro"><div><h2>Danh mục sản phẩm</h2><p>Theo dõi tồn kho và ghi nhận các lần nhập hàng.</p></div></div>
+        <section class="inventory-metrics" data-inventory-summary></section>
+        <section class="panel">
+            <div class="panel-heading"><div><h2>Sản phẩm trong kho</h2><p data-products-count>Đang tải danh mục</p></div></div>
+            <div class="toolbar"><label class="search-field"><span>⌕</span><input type="search" placeholder="Tìm mã, SKU hoặc tên sản phẩm" data-products-search></label><select aria-label="Lọc tồn kho" data-stock-filter><option value="">Tất cả tồn kho</option><option value="IN_STOCK">Còn hàng</option><option value="LOW_STOCK">Sắp hết (≤ 5)</option><option value="OUT_OF_STOCK">Hết hàng</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>Sản phẩm</th><th>SKU</th><th>Danh mục</th><th>Đơn giá</th><th>Tồn kho</th><th>Trạng thái</th></tr></thead><tbody data-products-table><tr><td colspan="6" class="table-state">Đang tải…</td></tr></tbody></table></div>
+            <div class="pagination" data-pagination="products"></div>
+        </section>
+        <section class="panel section-gap">
+            <div class="panel-heading"><div><h2>Biến động kho</h2><p>Lịch sử nhập, xuất và hoàn kho</p></div><button class="button button-quiet" data-refresh-movements>↻ Làm mới</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Thời gian</th><th>Mã sản phẩm</th><th>Loại</th><th>Số lượng</th><th>Tồn trước → sau</th><th>Mã thao tác / đơn</th><th>Lý do</th></tr></thead><tbody data-movements-table><tr><td colspan="7" class="table-state">Đang tải lịch sử…</td></tr></tbody></table></div>
+            <div class="pagination" data-pagination="movements"></div>
+        </section>
+        <footer class="app-footer">MiniERP · Tồn kho được cập nhật theo workflow <span>GET /api/products</span></footer>
+    </main>
+</div>
+<dialog class="detail-dialog compact-dialog" data-import-dialog>
+    <div class="dialog-heading"><div><span class="eyebrow">STOCK OPERATION</span><h2>Nhập thêm hàng</h2></div><button class="icon-button" data-dialog-close aria-label="Đóng">×</button></div>
+    <form class="dialog-content form-stack" data-import-form><label class="field-label" for="import-product">Sản phẩm</label><select id="import-product" name="product_id" required></select><label class="field-label" for="import-quantity">Số lượng nhập</label><input id="import-quantity" name="quantity" type="number" min="1" step="1" required><label class="field-label" for="import-reason">Lý do</label><input id="import-reason" name="reason" maxlength="255" placeholder="Nhập kho đợt mới"><div class="form-feedback" data-import-feedback aria-live="polite"></div><button class="button button-primary button-full" type="submit">Xác nhận nhập kho</button></form>
+</dialog>
+<dialog class="detail-dialog compact-dialog" data-product-dialog>
+    <div class="dialog-heading"><div><span class="eyebrow">PRODUCT CATALOG</span><h2>Thêm sản phẩm</h2></div><button class="icon-button" data-dialog-close aria-label="Đóng">×</button></div>
+    <form class="dialog-content form-stack" data-product-form><label class="field-label" for="product-sku">SKU</label><input id="product-sku" name="sku" maxlength="50" required><label class="field-label" for="product-name">Tên sản phẩm</label><input id="product-name" name="name" maxlength="150" required><label class="field-label" for="product-category">Danh mục</label><input id="product-category" name="category" maxlength="50"><div class="form-row"><div><label class="field-label" for="product-price">Giá bán (VNĐ)</label><input id="product-price" name="price" type="number" min="0" step="1" required></div><div><label class="field-label" for="product-stock">Tồn đầu kỳ</label><input id="product-stock" name="stock_quantity" type="number" min="0" step="1" value="0" required></div></div><label class="field-label" for="product-unit">Đơn vị</label><input id="product-unit" name="unit" maxlength="20" value="cái"><div class="form-feedback" data-product-feedback aria-live="polite"></div><button class="button button-primary button-full" type="submit">Tạo sản phẩm</button></form>
+</dialog>
 </body>
 </html>

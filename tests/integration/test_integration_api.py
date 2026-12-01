@@ -40,10 +40,14 @@ def test_integration_logs_and_workflows_endpoints():
         logs_res = client.get("/api/integration/logs")
         assert logs_res.status_code == 200
         assert logs_res.json()["success"] is True
+        assert logs_res.json()["data"]["items"] == []
+        assert logs_res.json()["data"]["pagination"]["page"] == 1
 
         wf_res = client.get("/api/integration/workflows")
         assert wf_res.status_code == 200
         assert wf_res.json()["success"] is True
+        assert wf_res.json()["data"]["items"] == []
+        assert wf_res.json()["data"]["pagination"]["page"] == 1
 
         rec_res = client.post("/api/integration/workflows/recover")
         assert rec_res.status_code == 200
@@ -82,3 +86,29 @@ def test_dashboard_summary_and_services_status():
             st_res = client.get("/api/dashboard/services-status")
             assert st_res.status_code == 200
             assert st_res.json()["data"]["sales_service"] == "healthy"
+
+
+def test_inventory_gateway_uses_public_paths_and_internal_stock_endpoints():
+    response_body = {"success": True, "message": "OK", "data": {"items": []}}
+    with patch(
+        "backend.integration_service.routes.call_service",
+        new=AsyncMock(return_value=response_body),
+    ) as call_service:
+        with TestClient(app) as client:
+            movements = client.get("/api/inventory/movements?page=2&page_size=5")
+            imported = client.post(
+                "/api/inventory/import",
+                json={
+                    "product_id": "SP001",
+                    "quantity": 3,
+                    "operation_id": "IMPORT-TEST-001",
+                    "reason": "Gateway test",
+                },
+            )
+
+    assert movements.status_code == 200
+    assert imported.status_code == 200
+    assert call_service.await_args_list[0].kwargs["endpoint"] == "/internal/stock/movements"
+    assert call_service.await_args_list[0].kwargs["params"] == {"page": "2", "page_size": "5"}
+    assert call_service.await_args_list[1].kwargs["endpoint"] == "/internal/stock/import"
+    assert call_service.await_args_list[1].kwargs["json_body"]["operation_id"] == "IMPORT-TEST-001"

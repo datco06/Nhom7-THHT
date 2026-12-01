@@ -160,9 +160,6 @@ def start_fastapi_service(service: dict) -> subprocess.Popen:
     proc = subprocess.Popen(
         cmd,
         cwd=str(PROJECT_ROOT),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
     )
     print(f"  ✓ {name} đang khởi động (PID {proc.pid}) → http://127.0.0.1:{port}")
     return proc
@@ -184,9 +181,6 @@ def start_frontend_server() -> subprocess.Popen:
     proc = subprocess.Popen(
         cmd,
         cwd=str(PROJECT_ROOT),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
     )
     print(f"  ✓ Frontend đang khởi động (PID {proc.pid}) → http://127.0.0.1:{FRONTEND_PORT}")
     return proc

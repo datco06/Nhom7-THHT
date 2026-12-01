@@ -1,25 +1,28 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Invoices – MiniERP</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #222; padding: 2rem; }
-        .back { text-decoration: none; color: #1a56db; font-size: .9rem; }
-        h1 { margin: 1rem 0 .5rem; }
-        .placeholder { background: #fff; border-radius: 8px; padding: 2rem; text-align: center; color: #6b7280; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-top: 1rem; }
-    </style>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb">
+    <title>Hóa đơn | MiniERP</title><link rel="stylesheet" href="../css/app.css"><script src="../js/app.js" defer></script>
 </head>
-<body>
-    <a class="back" href="../index.html">← Quay lại trang chủ</a>
-    <h1>🧾 Invoices – Quản lý Hóa đơn</h1>
-    <p>Phân hệ quản lý hóa đơn</p>
-    <div class="placeholder">
-        <p>🚧 Trang này đang được phát triển.</p>
-        <p>Trang Invoices sẽ cho phép: xem danh sách hóa đơn, lọc theo trạng thái, xem chi tiết hóa đơn.</p>
-        <p><em>Thành viên 2 (Frontend Developer) sẽ triển khai nội dung này.</em></p>
-        <p style="margin-top:1rem;font-size:.85rem;">API Backend: <a href="http://127.0.0.1:8003/docs" target="_blank">http://127.0.0.1:8003/docs</a></p>
-    </div>
+<body data-page="invoices">
+<div class="app-frame">
+    <aside class="sidebar">
+        <a class="brand" href="../index.html"><span class="brand-mark">M</span><span>MiniERP<small>OPERATIONS HUB</small></span></a><div class="side-label">Không gian làm việc</div>
+        <nav class="side-nav" aria-label="Điều hướng chính"><a href="../index.html"><span>◫</span>Tổng quan</a><a href="dashboard.html"><span>▦</span>Dashboard</a><a href="sales.html"><span>↗</span>Bán hàng</a><a href="inventory.html"><span>▤</span>Kho hàng</a><a class="active" href="invoices.html"><span>▧</span>Hóa đơn</a><a href="payments.html"><span>◉</span>Thanh toán</a><a href="integration-logs.html"><span>⌘</span>Giám sát tích hợp</a></nav>
+        <div class="sidebar-bottom"><span class="side-label">Kết nối API</span><a class="api-link" href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">Integration Service <span>↗</span></a><small>Gateway duy nhất · :8000</small></div>
+    </aside>
+    <main class="main-area">
+        <header class="topbar"><div><span class="eyebrow">FINANCE / INVOICES</span><h1>Quản lý hóa đơn</h1></div><div class="topbar-actions"><button class="button button-quiet" data-refresh-invoices>↻ Làm mới</button></div></header>
+        <div class="page-intro"><div><h2>Danh sách hóa đơn</h2><p>Theo dõi trạng thái phát hành và thanh toán của từng đơn hàng.</p></div></div>
+        <section class="panel">
+            <div class="panel-heading"><div><h2>Hóa đơn bán hàng</h2><p data-invoices-count>Đang tải danh sách</p></div></div>
+            <div class="toolbar"><label class="search-field"><span>⌕</span><input type="search" placeholder="Tìm mã hóa đơn, đơn hàng, khách hàng" data-invoices-search></label><select aria-label="Lọc trạng thái thanh toán" data-invoice-status><option value="">Tất cả trạng thái</option><option value="UNPAID">Chưa thanh toán</option><option value="PAID">Đã thanh toán</option></select></div>
+            <div class="table-wrap"><table><thead><tr><th>Mã hóa đơn</th><th>Mã đơn hàng</th><th>Khách hàng</th><th>Tổng tiền</th><th>Thanh toán</th><th>Ngày phát hành</th><th>Ngày thanh toán</th><th></th></tr></thead><tbody data-invoices-table><tr><td colspan="8" class="table-state">Đang tải…</td></tr></tbody></table></div>
+            <div class="pagination" data-pagination="invoices"></div>
+        </section>
+        <footer class="app-footer">MiniERP · Hóa đơn đồng bộ qua Invoice Service <span>GET /api/invoices</span></footer>
+    </main>
+</div>
+<dialog class="detail-dialog" data-detail-dialog><div class="dialog-heading"><div><span class="eyebrow">INVOICE DETAIL</span><h2 data-dialog-title>Chi tiết hóa đơn</h2></div><button class="icon-button" data-dialog-close aria-label="Đóng">×</button></div><div class="dialog-content" data-dialog-content></div></dialog>
 </body>
 </html>

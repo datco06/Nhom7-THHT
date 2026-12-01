@@ -30,8 +30,10 @@ frontend/
 │   ├── invoices.html       # Quản lý hóa đơn
 │   ├── payments.html       # Quản lý thanh toán
 │   └── integration-logs.html # Nhật ký tích hợp
-├── css/                    # Stylesheet
-├── js/                     # JavaScript modules
+├── css/
+│   └── app.css             # Giao diện dùng chung, responsive
+├── js/
+│   └── app.js              # API client và hành vi các màn hình
 └── assets/
     ├── images/
     └── icons/
@@ -44,6 +46,17 @@ frontend/
 3. Không hiển thị dữ liệu giả để tạo cảm giác hệ thống đã hoàn thiện.
 4. Xử lý rõ ràng khi API không phản hồi (loading state, error state).
 
-## Trạng thái hiện tại
+## Tính năng giao diện
 
-🟡 **Khởi tạo** – Chỉ có bộ khung HTML placeholder. Chờ Thành viên 2 phát triển.
+- Dashboard KPI, đơn hàng gần đây và trạng thái 5 dịch vụ.
+- Tạo đơn tích hợp, lọc/phân trang đơn hàng và xem chi tiết.
+- Tra cứu sản phẩm, cảnh báo tồn kho, nhập hàng và lịch sử biến động.
+- Lọc hóa đơn, xác nhận thanh toán và tra cứu giao dịch.
+- Nhật ký tích hợp, payload request/response và trạng thái Saga workflow.
+- Nút trình diễn gọi API thật cho trường hợp đặt hàng thành công, hết kho và dùng lại mã giao dịch đã tồn tại.
+
+Khi backend chưa chạy, giao diện hiển thị trạng thái lỗi rõ ràng; dữ liệu mẫu trong `docs/mock_data/` không tự động thay thế API.
+
+## Trạng thái
+
+✅ Giao diện HTML/CSS/JavaScript đã kết nối Integration Service. Các thao tác nghiệp vụ yêu cầu các dịch vụ backend tương ứng đang hoạt động.

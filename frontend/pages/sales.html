@@ -1,25 +1,44 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sales – MiniERP</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #222; padding: 2rem; }
-        .back { text-decoration: none; color: #1a56db; font-size: .9rem; }
-        h1 { margin: 1rem 0 .5rem; }
-        .placeholder { background: #fff; border-radius: 8px; padding: 2rem; text-align: center; color: #6b7280; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-top: 1rem; }
-    </style>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f7fb">
+    <title>Bán hàng | MiniERP</title><link rel="stylesheet" href="../css/app.css"><script src="../js/app.js" defer></script>
 </head>
-<body>
-    <a class="back" href="../index.html">← Quay lại trang chủ</a>
-    <h1>🛒 Sales – Quản lý Bán hàng</h1>
-    <p>Phân hệ quản lý khách hàng và đơn hàng</p>
-    <div class="placeholder">
-        <p>🚧 Trang này đang được phát triển.</p>
-        <p>Trang Sales sẽ cho phép: tạo khách hàng, tạo đơn hàng, xem danh sách đơn hàng.</p>
-        <p><em>Thành viên 2 (Frontend Developer) sẽ triển khai nội dung này.</em></p>
-        <p style="margin-top:1rem;font-size:.85rem;">API Backend: <a href="http://127.0.0.1:8001/docs" target="_blank">http://127.0.0.1:8001/docs</a></p>
-    </div>
+<body data-page="sales">
+<div class="app-frame">
+    <aside class="sidebar">
+        <a class="brand" href="../index.html"><span class="brand-mark">M</span><span>MiniERP<small>OPERATIONS HUB</small></span></a><div class="side-label">Không gian làm việc</div>
+        <nav class="side-nav" aria-label="Điều hướng chính"><a href="../index.html"><span>◫</span>Tổng quan</a><a href="dashboard.html"><span>▦</span>Dashboard</a><a class="active" href="sales.html"><span>↗</span>Bán hàng</a><a href="inventory.html"><span>▤</span>Kho hàng</a><a href="invoices.html"><span>▧</span>Hóa đơn</a><a href="payments.html"><span>◉</span>Thanh toán</a><a href="integration-logs.html"><span>⌘</span>Giám sát tích hợp</a></nav>
+        <div class="sidebar-bottom"><span class="side-label">Kết nối API</span><a class="api-link" href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer">Integration Service <span>↗</span></a><small>Gateway duy nhất · :8000</small></div>
+    </aside>
+    <main class="main-area">
+        <header class="topbar"><div><span class="eyebrow">SALES / ORDERS</span><h1>Quản lý bán hàng</h1></div><div class="topbar-actions"><span class="live-indicator"><i></i>Sales workflow</span><button class="button button-quiet" data-refresh-orders>↻ Làm mới</button></div></header>
+        <div class="page-intro"><div><h2>Đơn hàng</h2><p>Tạo đơn qua Saga: Sales → Inventory → Invoice.</p></div></div>
+        <div class="content-grid sales-grid">
+            <section class="panel order-panel">
+                <div class="panel-heading"><div><h2>Tạo đơn hàng mới</h2><p>Chọn khách hàng, sản phẩm và số lượng.</p></div><span class="panel-icon icon-violet">↗</span></div>
+                <form data-order-form>
+                    <label class="field-label" for="order-customer">Khách hàng <span class="required">*</span></label>
+                    <select id="order-customer" name="customer_id" required><option value="">Đang tải khách hàng…</option></select>
+                    <div class="line-items-heading"><span>Sản phẩm đặt mua</span><button type="button" class="button button-quiet button-small" data-add-order-item>＋ Thêm dòng</button></div>
+                    <div class="order-lines" data-order-lines></div>
+                    <label class="field-label" for="order-note">Ghi chú giao hàng</label><textarea id="order-note" name="note" rows="2" maxlength="500" placeholder="Ví dụ: Giao giờ hành chính"></textarea>
+                    <div class="order-total"><span>Tạm tính</span><strong data-order-total>0 ₫</strong></div>
+                    <div class="form-feedback" data-order-feedback aria-live="polite"></div>
+                    <button class="button button-primary button-full" type="submit" data-submit-order>Xác nhận đặt hàng <span>→</span></button>
+                </form>
+                <div class="demo-box"><div><strong>Kiểm thử nhanh</strong><small>Gọi API thật, kết quả phụ thuộc tồn kho hiện tại.</small></div><div class="demo-actions"><button type="button" class="button button-outline button-small" data-demo-order="success">✓ Đặt thành công · SP001</button><button type="button" class="button button-outline-danger button-small" data-demo-order="stock">! Thử hết kho · SP009</button></div></div>
+            </section>
+            <section class="panel orders-panel">
+                <div class="panel-heading"><div><h2>Danh sách đơn hàng</h2><p data-orders-count>Đang tải danh sách</p></div></div>
+                <div class="toolbar"><label class="search-field"><span>⌕</span><input type="search" placeholder="Tìm mã đơn / khách hàng" data-orders-search></label><select aria-label="Lọc trạng thái đơn hàng" data-orders-status><option value="">Tất cả trạng thái</option><option>PENDING</option><option>PROCESSING</option><option>CONFIRMED</option><option>COMPLETED</option><option>REJECTED</option><option>CANCELLED</option><option>FAILED</option></select></div>
+                <div class="table-wrap"><table><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày tạo</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody data-orders-table><tr><td colspan="6" class="table-state">Đang tải…</td></tr></tbody></table></div>
+                <div class="pagination" data-pagination="orders"></div>
+            </section>
+        </div>
+        <footer class="app-footer">MiniERP · Quy trình đơn hàng tích hợp <span>POST /api/orders</span></footer>
+    </main>
+</div>
+<dialog class="detail-dialog" data-detail-dialog><div class="dialog-heading"><div><span class="eyebrow">ORDER DETAIL</span><h2 data-dialog-title>Chi tiết đơn hàng</h2></div><button class="icon-button" data-dialog-close aria-label="Đóng">×</button></div><div class="dialog-content" data-dialog-content></div></dialog>
 </body>
 </html>
